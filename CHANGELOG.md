@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Tab switching from a chat**: the keymap's *Select Next Tab* and *Select Previous Tab* keys (Window › Active Tool Window) switch Prism tabs while a chat has focus, as in the IDE terminal. Arrow keys with at most one modifier stay with the agent, which uses them to move the cursor, so the default `Alt+Left`/`Alt+Right` (Windows, Linux) and `Ctrl+Left`/`Ctrl+Right` (macOS) do not switch tabs.
+
 ## [1.6.0] — 2026-11-29
 
 ### Added
