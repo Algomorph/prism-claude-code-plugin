@@ -1,6 +1,8 @@
 package com.github.vgirotto.prism.services
 
 import com.github.vgirotto.prism.model.AgentCli
+import com.intellij.openapi.util.JDOMUtil
+import com.intellij.util.xmlb.XmlSerializer
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -156,5 +158,23 @@ class AgentSettingsStateTest {
         settings.persistChatTabs = true
         settings.persistChatSessions = false
         assertFalse(settings.effectivePersistChatSessions)
+    }
+
+    @Test
+    fun `smart copy defaults on and is mutable`() {
+        val settings = AgentSettingsState()
+        assertTrue(settings.smartCopy)
+        settings.smartCopy = false
+        assertFalse(settings.state.smartCopy)
+    }
+
+    @Test
+    fun `smart copy stays on when loading settings saved before it existed`() {
+        val saved = JDOMUtil.load("""<State><option name="claudePath" value="/opt/claude" /></State>""")
+
+        val state = XmlSerializer.deserialize(saved, AgentSettingsState.State::class.java)
+
+        assertEquals("/opt/claude", state.claudePath)
+        assertTrue(state.smartCopy)
     }
 }

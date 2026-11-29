@@ -53,6 +53,11 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                     .enabledIf(persistTabs.selected)
                     .comment(PrismBundle.message("settings.persist.sessions.comment"))
             }
+            row {
+                checkBox(PrismBundle.message("settings.smart.copy"))
+                    .bindSelected(settings::smartCopy)
+                    .comment(PrismBundle.message("settings.smart.copy.comment"))
+            }
             row(PrismBundle.message("settings.default.cli")) {
                 val labels = mapOf(
                     AgentCli.CLAUDE to "Claude Code",
