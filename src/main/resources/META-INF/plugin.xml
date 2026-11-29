@@ -50,6 +50,12 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h2>v1.6.0 — Restore Chats After Restart</h2>
+    <ul>
+        <li>New: reopen a project's chat tabs after an IDE restart, preserving their order and agents, and resume their conversations automatically</li>
+        <li>New: separate settings for restoring tabs and conversations, both enabled by default. Missing conversations start fresh; explicit conversation arguments take precedence. Split layouts are not restored</li>
+        <li>Fix: keep Codex file links available for IDE navigation by disabling its workspace UI and built-in file viewer by default. Explicit CLI arguments can re-enable it</li>
+    </ul>
     <h2>v1.5.0 — Named Chats &amp; File Links</h2>
     <ul>
         <li>New: chat tabs follow conversation names, with full names in tooltips and distinct agent icons. Names also appear in the status bar, session-ended notifications, and the Changes panel. Codex names require Codex 0.159.0 or later</li>

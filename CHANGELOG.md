@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-11-29
+
 ### Added
 
 - **Chats come back after a restart**:
@@ -14,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Settings**: **Persist LLM chat tabs on IDE restart** and **Persist LLM sessions on IDE restart**, both on by default; the second applies only while the first is on.
   - **Fallback**: a chat whose conversation is unknown, or whose transcript is gone, starts a new conversation in the same position. Configured arguments that already select a conversation take precedence.
   - **Scope**: the list is kept per project in its workspace file, which is not shared through version control. Restored chats open in the main pane, without the split layout.
+
+### Fixed
+
+- **Codex file links**: Prism disables Codex's workspace UI by default so file links remain available to open in the IDE editor. This also disables Codex's built-in file viewer; explicit CLI arguments can re-enable the workspace UI.
 
 ## [1.5.0] — 2026-11-19
 

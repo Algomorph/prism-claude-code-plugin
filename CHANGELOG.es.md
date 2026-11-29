@@ -7,6 +7,8 @@ y este proyecto sigue el [Versionado Semántico](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-11-29
+
 ### Añadido
 
 - **Los chats vuelven después de reiniciar**:
@@ -14,6 +16,10 @@ y este proyecto sigue el [Versionado Semántico](https://semver.org/spec/v2.0.0.
   - **Ajustes**: **Conservar las pestañas de chat al reiniciar el IDE** y **Conservar las sesiones al reiniciar el IDE**, ambos activados por defecto; el segundo solo se aplica mientras el primero está activado.
   - **Alternativa**: un chat cuya conversación es desconocida, o cuya transcripción ya no existe, inicia una conversación nueva en la misma posición. Los argumentos configurados que ya seleccionan una conversación tienen prioridad.
   - **Alcance**: la lista se guarda por proyecto, en su archivo de workspace, que no se comparte mediante el control de versiones. Los chats restaurados se abren en el panel principal, sin la división de paneles.
+
+### Corregido
+
+- **Enlaces de archivos en Codex**: Prism desactiva la interfaz de workspace de Codex por defecto para que los enlaces de archivos sigan disponibles para abrirse en el editor del IDE. Esto también desactiva el visor de archivos integrado de Codex; los argumentos explícitos de la CLI pueden volver a activar la interfaz de workspace.
 
 ## [1.5.0] — 2026-11-19
 
