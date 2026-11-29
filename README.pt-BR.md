@@ -192,6 +192,10 @@ Exclusões de snapshot aceitam nomes ou padrões curinga separados por vírgula,
 
 > No macOS, `Ctrl` = tecla Control física (não Cmd).
 
+#### Cópia inteligente
+
+O texto copiado de um chat perde os espaços e tabs no fim de cada linha, com que o Claude Code e o Codex preenchem a saída. Isso vale para todas as formas de o terminal copiar uma seleção: `Ctrl+C` com uma seleção, as teclas associadas a Copy (como `Ctrl+Insert`, `Ctrl+Shift+C` ou `Cmd+C`), o Copy do menu de contexto e a cópia ao selecionar. Os espaços no início e no meio das linhas e as linhas em branco são mantidos. Desative **Cópia inteligente** em **Settings › Tools › Prism › Geral** quando os espaços finais importarem, por exemplo numa quebra de linha do Markdown (dois espaços no fim).
+
 #### Colar no terminal do agente (Linux)
 
 No Linux, `Ctrl+V` inspeciona a área de transferência: se contiver uma imagem, os bytes são gravados em um PNG temporário e o caminho do arquivo é colado no prompt (o agente anexa o arquivo). Caso contrário, o texto da área de transferência é colado (envolto em escapes de bracketed paste, então conteúdo de múltiplas linhas não é submetido automaticamente). Use `Ctrl+Shift+V` para forçar uma colagem de texto puro. No macOS e Windows, `Ctrl+V` mantém o comportamento nativo do CLI do agente.

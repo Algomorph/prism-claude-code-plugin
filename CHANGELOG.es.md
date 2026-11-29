@@ -7,6 +7,10 @@ y este proyecto sigue el [Versionado Semántico](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Copia inteligente**: el texto copiado de un chat de Claude Code o de Codex ya no termina cada línea con los espacios con que el agente rellena su salida. Se aplica a las teclas de copia, al Copy del menú contextual del terminal y a la copia al seleccionar. Se conservan los espacios al inicio y en medio de las líneas y las líneas en blanco. Viene activada; desactívela en **Settings › Tools › Prism › General** para copiar los espacios finales tal cual.
+
 ## [1.6.0] — 2026-11-29
 
 ### Añadido

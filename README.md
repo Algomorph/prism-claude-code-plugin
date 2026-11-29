@@ -192,6 +192,10 @@ Snapshot exclusions accept comma-separated names or wildcard patterns, for examp
 
 > On macOS, `Ctrl` refers to the physical Control key (not Cmd).
 
+#### Smart copy
+
+Text copied out of a chat loses the spaces and tabs at the end of each line, which Claude Code and Codex pad their output with. This applies to every way the terminal copies a selection: `Ctrl+C` with a selection, the keys bound to Copy (such as `Ctrl+Insert`, `Ctrl+Shift+C` or `Cmd+C`), the context-menu Copy, and copy-on-select. Leading and inner whitespace and blank lines are kept. Turn **Smart copy** off in **Settings › Tools › Prism › General** when trailing whitespace matters, for example a Markdown line break (two trailing spaces).
+
 #### Paste in the agent terminal (Linux)
 
 On Linux, `Ctrl+V` inspects the system clipboard: if it holds an image, the image bytes are written to a temporary PNG and the file path is pasted into the prompt (the agent attaches the file). Otherwise the clipboard text is pasted (wrapped in bracketed-paste escapes, so multi-line content doesn't auto-submit). Use `Ctrl+Shift+V` to force a plain-text paste. On macOS and Windows, `Ctrl+V` keeps its native agent CLI behavior.

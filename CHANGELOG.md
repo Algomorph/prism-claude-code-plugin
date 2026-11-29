@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Smart copy**: text copied out of a Claude Code or Codex chat no longer ends each line with the spaces the agent pads its output with. It applies to the copy keys, the terminal's context-menu Copy, and copy-on-select. Leading and inner whitespace and blank lines are kept. It is on by default; turn it off in **Settings › Tools › Prism › General** to copy trailing whitespace verbatim.
+
 ## [1.6.0] — 2026-11-29
 
 ### Added
