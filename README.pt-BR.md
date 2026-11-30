@@ -196,6 +196,10 @@ Exclusões de snapshot aceitam nomes ou padrões curinga separados por vírgula,
 
 Enquanto um chat tem o foco, as teclas que o seu mapa de teclas atribui a *Window › Active Tool Window › Select Next Tab* e *Select Previous Tab* trocam as abas do Prism, como no terminal da IDE (por exemplo `Ctrl+PageDown`/`Ctrl+PageUp` nos mapas Eclipse, NetBeans e Sublime Text, `Cmd+Shift+]`/`Cmd+Shift+[` no macOS). Em um chat, essas teclas deixam de chegar ao agente: os padrões `Alt+Left`/`Alt+Right` (Windows, Linux) e `Ctrl+Left`/`Ctrl+Right` (macOS) também são as teclas de movimento por palavra do Codex. **Settings › Tools › Prism › Teclado** mostra as teclas atuais, avisa sobre esses conflitos e leva às ações no mapa de teclas.
 
+#### Cópia inteligente
+
+O texto copiado de um chat perde os espaços e tabs no fim de cada linha, com que o Claude Code e o Codex preenchem a saída. Isso vale para todas as formas de o terminal copiar uma seleção: `Ctrl+C` com uma seleção, as teclas associadas a Copy (como `Ctrl+Insert`, `Ctrl+Shift+C` ou `Cmd+C`), o Copy do menu de contexto e a cópia ao selecionar. Os espaços no início e no meio das linhas e as linhas em branco são mantidos. Desative **Cópia inteligente** em **Settings › Tools › Prism › Geral** quando os espaços finais importarem, por exemplo numa quebra de linha do Markdown (dois espaços no fim).
+
 #### Colar no terminal do agente (Linux)
 
 No Linux, `Ctrl+V` inspeciona a área de transferência: se contiver uma imagem, os bytes são gravados em um PNG temporário e o caminho do arquivo é colado no prompt (o agente anexa o arquivo). Caso contrário, o texto da área de transferência é colado (envolto em escapes de bracketed paste, então conteúdo de múltiplas linhas não é submetido automaticamente). Use `Ctrl+Shift+V` para forçar uma colagem de texto puro. No macOS e Windows, `Ctrl+V` mantém o comportamento nativo do CLI do agente.

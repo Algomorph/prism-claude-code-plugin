@@ -7,6 +7,10 @@ y este proyecto sigue el [Versionado Semántico](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Copia inteligente**: el texto copiado de un chat de Claude Code o de Codex ya no termina cada línea con los espacios con que el agente rellena su salida. Se aplica a las teclas de copia, al Copy del menú contextual del terminal y a la copia al seleccionar. Se conservan los espacios al inicio y en medio de las líneas y las líneas en blanco. Viene activada; desactívela en **Settings › Tools › Prism › General** para copiar los espacios finales tal cual.
+
 ### Corregido
 
 - **Cambio de pestaña desde un chat**: las teclas de *Select Next Tab* y *Select Previous Tab* del mapa de teclas (Window › Active Tool Window) cambian las pestañas de Prism mientras un chat tiene el foco, como en el terminal del IDE. **Settings › Tools › Prism › Teclado** muestra esas teclas, las abre en el mapa de teclas y avisa cuando son teclas que Claude Code o Codex también usan, como los valores predeterminados `Alt+Left`/`Alt+Right` (movimiento por palabra de Codex).

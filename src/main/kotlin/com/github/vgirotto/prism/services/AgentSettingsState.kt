@@ -19,6 +19,7 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
         var codexPath: String = "codex",
         var defaultCli: AgentCli = AgentCli.DEFAULT,
         var autoStartOnOpen: Boolean = true,
+        var smartCopy: Boolean = true,
         var shellPath: String = System.getenv("SHELL") ?: "/bin/zsh",
         var showChangesOnStartup: Boolean = true,
         var showStatusBarWidget: Boolean = true,
@@ -57,6 +58,11 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
     var autoStartOnOpen: Boolean
         get() = state.autoStartOnOpen
         set(value) { state.autoStartOnOpen = value }
+
+    /** Whether text copied out of a chat terminal loses the trailing whitespace of each line. */
+    var smartCopy: Boolean
+        get() = state.smartCopy
+        set(value) { state.smartCopy = value }
 
     var shellPath: String
         get() = state.shellPath

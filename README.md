@@ -196,6 +196,10 @@ Snapshot exclusions accept comma-separated names or wildcard patterns, for examp
 
 While a chat has focus, the keys your keymap assigns to *Window › Active Tool Window › Select Next Tab* and *Select Previous Tab* switch Prism tabs, as in the IDE terminal (for example `Ctrl+PageDown`/`Ctrl+PageUp` in the Eclipse, NetBeans and Sublime Text keymaps, `Cmd+Shift+]`/`Cmd+Shift+[` on macOS). In a chat, those keys no longer reach the agent: the default `Alt+Left`/`Alt+Right` (Windows, Linux) and `Ctrl+Left`/`Ctrl+Right` (macOS) are also Codex's word-movement keys. **Settings › Tools › Prism › Keyboard** shows the current keys, warns about such clashes, and links to the actions in the keymap.
 
+#### Smart copy
+
+Text copied out of a chat loses the spaces and tabs at the end of each line, which Claude Code and Codex pad their output with. This applies to every way the terminal copies a selection: `Ctrl+C` with a selection, the keys bound to Copy (such as `Ctrl+Insert`, `Ctrl+Shift+C` or `Cmd+C`), the context-menu Copy, and copy-on-select. Leading and inner whitespace and blank lines are kept. Turn **Smart copy** off in **Settings › Tools › Prism › General** when trailing whitespace matters, for example a Markdown line break (two trailing spaces).
+
 #### Paste in the agent terminal (Linux)
 
 On Linux, `Ctrl+V` inspects the system clipboard: if it holds an image, the image bytes are written to a temporary PNG and the file path is pasted into the prompt (the agent attaches the file). Otherwise the clipboard text is pasted (wrapped in bracketed-paste escapes, so multi-line content doesn't auto-submit). Use `Ctrl+Shift+V` to force a plain-text paste. On macOS and Windows, `Ctrl+V` keeps its native agent CLI behavior.
