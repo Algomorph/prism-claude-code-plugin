@@ -82,6 +82,12 @@ class TranscriptFormulasTest {
     }
 
     @Test
+    fun `a longer fence ends only at a run at least as long`() {
+        val reply = "````md\n```sh\n\$x\$\n```\n````\nso \$w\$\n~~~\n\$y\$\n~~~~\nand \$v\$"
+        assertEquals(listOf("w", "v"), formulasIn(reply))
+    }
+
+    @Test
     fun `an appended reply adds its formulas`() {
         read(reply("\$a\$"))
         Files.writeString(Path.of(path!!), reply("\$b\$") + "\n", StandardOpenOption.APPEND)
