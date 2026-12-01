@@ -64,6 +64,11 @@ class FormulaTypesetterTest {
     }
 
     @Test
+    fun `a fraction divided into is parenthesised whole`() {
+        assertEquals("""x / {\left({a}/{b}\right)}""", FormulaTypesetter.slashFractions("""x / \frac{a}{b}"""))
+    }
+
+    @Test
     fun `a fraction followed by an operator keeps no outer parentheses`() {
         assertEquals("""{{1}/{n}}\cdot x""", FormulaTypesetter.slashFractions("""\frac{1}{n}\cdot x"""))
     }

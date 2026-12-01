@@ -70,7 +70,8 @@ object FormulaTypesetter {
             }
             val fraction = "${side(numerator.text)}/${side(denominator.text)}"
             val factorFollows = isFactor(source.substring(denominator.end).replaceFirst(THIN_SPACES, ""))
-            out.append(if (factorFollows) "{\\left($fraction\\right)}" else "{$fraction}")
+            val dividedInto = out.trimEnd().endsWith('/')
+            out.append(if (factorFollows || dividedInto) "{\\left($fraction\\right)}" else "{$fraction}")
             at = denominator.end
         }
         if (at < source.length) out.append(source, at, source.length)
