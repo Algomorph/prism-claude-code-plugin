@@ -102,7 +102,8 @@ Quando o Claude Code ou o Codex escreve LaTeX num chat, o Prism desenha cada fó
 - Passe o mouse sobre uma fórmula, ou selecione por cima dela, para ver o texto do terminal. A cópia sempre traz o texto do terminal.
 - Uma fórmula no meio do texto costuma ser mais estreita que o código-fonte, então deixa um espaço antes do texto que vem depois.
 - O Codex muitas vezes escreve matemática com símbolos Unicode em vez de LaTeX. Esse texto fica como está.
-- Uma fórmula que o JLaTeXMath não consegue tipografar fica como texto.
+- Uma fórmula que o JLaTeXMath não consegue tipografar, ou que carregaria uma imagem ou definiria comandos ou cores, fica como texto.
+- Um chat do Claude cujo comando passa o próprio `--settings` mantém as fórmulas como texto: o Prism não consegue saber em qual transcrição ele escreve.
 
 Desative em **Renderizar fórmulas LaTeX nos chats**, em **Settings › Tools › Prism › Aparência**.
 
