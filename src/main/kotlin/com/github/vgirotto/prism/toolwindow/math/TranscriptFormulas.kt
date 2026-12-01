@@ -104,12 +104,10 @@ class TranscriptFormulas(
         changed()
     }
 
-    private fun agentText(line: String): String? {
-        val json = try {
-            JsonParser.parseString(line).takeIf { it.isJsonObject }?.asJsonObject
-        } catch (_: Exception) {
-            null
-        } ?: return null
-        return ClaudeHistoryReader.assistantText(json) ?: CodexHistoryReader.assistantText(json)
+    private fun agentText(line: String): String? = try {
+        JsonParser.parseString(line).takeIf { it.isJsonObject }?.asJsonObject
+            ?.let { ClaudeHistoryReader.assistantText(it) ?: CodexHistoryReader.assistantText(it) }
+    } catch (_: Exception) {
+        null
     }
 }

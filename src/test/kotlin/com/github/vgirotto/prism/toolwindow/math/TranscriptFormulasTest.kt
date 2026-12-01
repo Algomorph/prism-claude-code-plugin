@@ -71,6 +71,12 @@ class TranscriptFormulasTest {
     }
 
     @Test
+    fun `a record of an unexpected shape is skipped`() {
+        read("""{"type":"assistant","message":null}""", """{"type":{}}""", "[1]", reply("\$a + 1\$"))
+        assertEquals("a + 1", formulas.sourceFor("a + 1"))
+    }
+
+    @Test
     fun `dollars in code are not formulas`() {
         assertEquals(listOf("w"), formulasIn("run `echo \$HOME \$PATH` then\n```sh\n\$x\$\n```\nbut \$w\$"))
     }
