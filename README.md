@@ -174,7 +174,8 @@ When Claude Code or Codex writes LaTeX in a chat, Prism draws each formula types
 - Hover over a formula, or select across it, to see its terminal text. Copying always yields the text on the terminal.
 - An inline formula is usually narrower than its source, so it leaves a gap before the text that follows it.
 - Codex often writes math as Unicode symbols rather than LaTeX. That text is left as it is.
-- A formula JLaTeXMath can't typeset stays as text.
+- A formula JLaTeXMath can't typeset, or one that would load an image or define commands or colours, stays as text.
+- A Claude chat whose command passes its own `--settings` keeps its formulas as text: Prism can't tell which transcript it writes to.
 
 Turn it off with **Render LaTeX math in chats** in **Settings › Tools › Prism › Appearance**.
 

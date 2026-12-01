@@ -132,8 +132,14 @@ internal class FormulaOverlay(
     private fun formulaAt(point: Point?): PlacedFormula? =
         point?.let { p -> hitAreas.firstOrNull { (_, areas) -> areas.any { it.contains(p) } }?.first }
 
-    private fun PlacedFormula.isTouchedBy(selection: TerminalSelection?) = selection != null &&
-        formula.runs.any { selection.intersects(it.startColumn, it.row, it.endColumn - it.startColumn) }
+    private fun PlacedFormula.isTouchedBy(selection: TerminalSelection?): Boolean {
+        if (selection == null) return false
+        if (!formula.display || !isAloneOnItsRows) {
+            return formula.runs.any { selection.intersects(it.startColumn, it.row, it.endColumn - it.startColumn) }
+        }
+        val start = formula.runs.minOf { it.startColumn }
+        return (formula.firstRow..formula.lastRow).any { selection.intersects(start, it, buffer.width - start) }
+    }
 
     private fun formulasOnScreen(scrollOrigin: Int, visibleRows: Int): List<PlacedFormula> {
         val fullscreen = buffer.isUsingAlternateBuffer
@@ -144,7 +150,9 @@ internal class FormulaOverlay(
         findings++
         val rows = range.map { row ->
             val line = buffer.getLine(row)
-            ScreenRow(row, line.text.replace('\u0000', ' '), line.isWrapped)
+            // TerminalLine.text stops at the first erased (NUL) cells, though text written after them is shown.
+            val cells = buildString { line.forEachEntry { append(it.text) } }.replace('\u0000', ' ')
+            ScreenRow(row, cells, line.isWrapped)
         }
         val textByRow = rows.associate { it.row to it.cells }
         val formulas = findScreenFormulas(

@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** [source] without the characters Claude's markdown renderer eats or styles: `\`, `_`, `*` and whitespace. */
 fun matchKey(source: String): String = source.filterNot { it == '\\' || it == '_' || it == '*' || it.isWhitespace() }
 
-private val FENCED_CODE = Regex("""^ {0,3}(```|~~~).*?(^ {0,3}\1[ \t]*$|\z)""", setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL))
+private val FENCED_CODE = Regex("""^ {0,3}(`{3,}|~{3,}).*?(^ {0,3}\1(?:(?<=`)`|(?<=~)~)*[ \t]*$|\z)""", setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL))
 private val CODE_SPAN = Regex("""(`+)(?!`).+?(?<!`)\1(?!`)""", RegexOption.DOT_MATCHES_ALL)
 
 /** The sources of the formulas in markdown [text], outside its code. */
@@ -104,12 +104,10 @@ class TranscriptFormulas(
         changed()
     }
 
-    private fun agentText(line: String): String? {
-        val json = try {
-            JsonParser.parseString(line).takeIf { it.isJsonObject }?.asJsonObject
-        } catch (_: Exception) {
-            null
-        } ?: return null
-        return ClaudeHistoryReader.assistantText(json) ?: CodexHistoryReader.assistantText(json)
+    private fun agentText(line: String): String? = try {
+        JsonParser.parseString(line).takeIf { it.isJsonObject }?.asJsonObject
+            ?.let { ClaudeHistoryReader.assistantText(it) ?: CodexHistoryReader.assistantText(it) }
+    } catch (_: Exception) {
+        null
     }
 }

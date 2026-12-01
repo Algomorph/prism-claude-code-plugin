@@ -18,8 +18,12 @@ object FormulaTypesetter {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<IconKey, TeXIcon?>) = size > CACHED_ICONS
     })
 
-    /** The typeset [source], in display or text style at [size] pixels, or null when JLaTeXMath can't parse it. */
+    // These read files or URLs on the painting thread, or redefine commands and colours for every later formula.
+    private val SIDE_EFFECTS = Regex("""\\(includegraphics|(re)?new(command|environment)|DeclareMathOperator|definecolor|jlm[A-Za-z]*)(?![A-Za-z])""")
+
+    /** The typeset [source], in display or text style at [size] pixels, or null when JLaTeXMath can't or mustn't parse it. */
     fun icon(source: String, display: Boolean, size: Float): TeXIcon? {
+        if (SIDE_EFFECTS.containsMatchIn(source)) return null
         val key = IconKey(source, display, size)
         synchronized(icons) {
             if (icons.containsKey(key)) return icons[key]
@@ -66,7 +70,8 @@ object FormulaTypesetter {
             }
             val fraction = "${side(numerator.text)}/${side(denominator.text)}"
             val factorFollows = isFactor(source.substring(denominator.end).replaceFirst(THIN_SPACES, ""))
-            out.append(if (factorFollows) "{\\left($fraction\\right)}" else "{$fraction}")
+            val dividedInto = out.trimEnd().endsWith('/')
+            out.append(if (factorFollows || dividedInto) "{\\left($fraction\\right)}" else "{$fraction}")
             at = denominator.end
         }
         if (at < source.length) out.append(source, at, source.length)
