@@ -144,7 +144,9 @@ internal class FormulaOverlay(
         findings++
         val rows = range.map { row ->
             val line = buffer.getLine(row)
-            ScreenRow(row, line.text.replace('\u0000', ' '), line.isWrapped)
+            // TerminalLine.text stops at the first erased (NUL) cells, though text written after them is shown.
+            val cells = buildString { line.forEachEntry { append(it.text) } }.replace('\u0000', ' ')
+            ScreenRow(row, cells, line.isWrapped)
         }
         val textByRow = rows.associate { it.row to it.cells }
         val formulas = findScreenFormulas(

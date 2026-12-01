@@ -114,6 +114,15 @@ class FormulaOverlayTest {
     }
 
     @Test
+    fun `a formula written into an erased row is found`() {
+        buffer.getLine(0).clearArea(0, buffer.width, TextStyle.EMPTY)
+        buffer.writeString(6, 1, CharBuffer("so \$x\$"))
+        transcriptSays("\$x\$")
+        assertEquals(listOf("x"), paint())
+        assertEquals(listOf(CellRun(0, 9, 12)), overlay.painted.single().formula.runs)
+    }
+
+    @Test
     fun `rows read stay within the current screen's rows`() {
         assertEquals(0..9, rowsToRead(fullscreen = false, historyLines = 0, height = 10, scrollOrigin = 0, visibleRows = 10))
         assertEquals(-80..-10, rowsToRead(fullscreen = false, historyLines = 100, height = 10, scrollOrigin = -50, visibleRows = 10))
