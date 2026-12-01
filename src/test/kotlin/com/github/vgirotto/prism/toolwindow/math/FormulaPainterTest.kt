@@ -48,7 +48,19 @@ class FormulaPainterTest {
             style = style.copy(background = { rowColours.getValue(it.row) }),
         )
         assertEquals(Color.RED.rgb, image.getRGB(20 * 8, 3 * 16 - 1))
-        assertEquals(Color.BLUE.rgb, image.getRGB(3 * 8, 4 * 16 - 1))
+        val secondRun = geometry.rectangle(CellRun(3, 0, 4))
+        assertTrue(pixels(image).filter { (x, y) -> secondRun.contains(x, y) }.all { it.third == Color.BLUE.rgb })
+    }
+
+    @Test
+    fun `a display formula taller than its block is scaled down to fit`() {
+        val source = """\dfrac{a}{\dfrac{b}{\dfrac{c}{d}}}"""
+        val icon = FormulaTypesetter.icon(source, display = true, size = 13f * 1.15f)!!
+        val formula = ScreenFormula(true, source, listOf(CellRun(2, 0, 20), CellRun(3, 0, 20)))
+        val image = paint(PlacedFormula(formula, source, isAloneOnItsRows = true))
+        val ink = pixels(image).filter { it.third != unpainted && it.third != Color.WHITE.rgb }
+        assertTrue(icon.iconHeight > 2 * geometry.cellHeight)
+        assertTrue(ink.maxOf { it.first } - ink.minOf { it.first } < icon.iconWidth * 0.9, "scaled, not clipped")
     }
 
     @Test

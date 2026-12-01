@@ -3,6 +3,7 @@ package com.github.vgirotto.prism.settings
 import com.github.vgirotto.prism.i18n.PrismBundle
 import com.github.vgirotto.prism.model.AgentCli
 import com.github.vgirotto.prism.services.AgentSettingsState
+import com.github.vgirotto.prism.toolwindow.PrismTerminalPanel
 import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.ui.SimpleListCellRenderer
@@ -97,6 +98,11 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                 checkBox(PrismBundle.message("settings.show.changes"))
                     .bindSelected(settings::showChangesOnStartup)
             }
+            row {
+                checkBox(PrismBundle.message("settings.render.math"))
+                    .bindSelected(settings::renderMath)
+                    .comment(PrismBundle.message("settings.render.math.comment"))
+            }
         }
 
         group(PrismBundle.message("settings.group.language")) {
@@ -155,5 +161,6 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                     .comment(PrismBundle.message("settings.max.file.size.comment"))
             }
         }
+        onApply { PrismTerminalPanel.repaintAll() }
     }
 }

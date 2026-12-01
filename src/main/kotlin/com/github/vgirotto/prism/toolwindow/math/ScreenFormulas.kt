@@ -19,6 +19,12 @@ data class ScreenFormula(
 ) {
     val firstRow: Int get() = runs.first().row
     val lastRow: Int get() = runs.last().row
+
+    /** The rows on which every cell outside this formula's runs is blank, given each row's text. */
+    fun rowsAloneOn(rowText: (Int) -> String?): Set<Int> = runs.groupBy { it.row }.filter { (row, runsOnRow) ->
+        val text = rowText(row) ?: return@filter false
+        text.indices.all { column -> text[column].isWhitespace() || runsOnRow.any { column in it.startColumn until it.endColumn } }
+    }.keys
 }
 
 private val DISPLAY = Regex("""\$\$(.+?)\$\$|\\\[(.+?)\\]""", RegexOption.DOT_MATCHES_ALL)

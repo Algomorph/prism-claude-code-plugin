@@ -39,7 +39,6 @@ import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
-import com.intellij.terminal.JBTerminalWidget
 import com.intellij.ui.content.ContentManagerEvent
 import com.intellij.ui.content.ContentManagerListener
 import com.intellij.ui.content.Content
@@ -373,7 +372,7 @@ class AgentToolWindowFactory : ToolWindowFactory, DumbAware {
 
         try {
             val settingsProvider = JBTerminalSystemSettingsProvider()
-            val terminalWidget = JBTerminalWidget(project, settingsProvider, disposable)
+            val terminalWidget = PrismTerminalWidget(project, settingsProvider, disposable)
             terminalWidget.addMessageFilter(TerminalFileLinkFilter.forProject(project))
             val binding = SessionUiBinding(project, cli)
 
@@ -522,6 +521,7 @@ class AgentToolWindowFactory : ToolWindowFactory, DumbAware {
                     }
                     content.putUserData(SESSION_ID_KEY, result.sessionId)
                     pm.getSession(result.sessionId)?.let(tracker::attach)
+                    terminalWidget.transcriptPath = { pm.getSession(result.sessionId)?.identity?.transcriptPath }
 
                     ApplicationManager.getApplication().invokeLater {
                         val manager = content.manager
