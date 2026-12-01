@@ -22,7 +22,7 @@ data class ScreenFormula(
 }
 
 private val DISPLAY = Regex("""\$\$(.+?)\$\$|\\\[(.+?)\\]""", RegexOption.DOT_MATCHES_ALL)
-private val PANDOC_INLINE = Regex("""(?<![\\$\w])\$(?![\s$])((?:[^$\\]|\\.)+?)(?<![\s\\])\$(?![\d$])|\\\((.+?)\\\)""")
+private val PANDOC_INLINE = Regex("""(?<![\\$\w])\$(?![\s$])((?:[^$\\\n]|\\.)+?)(?<![\s\\])\$(?![\d$])|\\\((.+?)\\\)""")
 
 /** Finds `$…$`, `$$…$$`, `\(…\)` and `\[…\]` formulas, completing those an open edge cuts with [completeFragment]. */
 fun findScreenFormulas(
@@ -36,7 +36,7 @@ fun findScreenFormulas(
     return paragraphs.flatMapIndexed { index, paragraph ->
         val topIsOpen = openTop && index == withUnpaired.firstOrNull()
         val bottomIsOpen = openBottom && index == withUnpaired.lastOrNull()
-        formulasIn(paragraph, topIsOpen, bottomIsOpen, completeFragment)
+        formulasInParagraph(paragraph, topIsOpen, bottomIsOpen, completeFragment)
     }
 }
 
@@ -118,7 +118,7 @@ private fun positionsOf(token: String, text: String): List<Int> =
 
 private class CutFormula(val formula: ScreenFormula, val range: IntRange)
 
-private fun formulasIn(
+private fun formulasInParagraph(
     paragraph: Paragraph,
     topIsOpen: Boolean,
     bottomIsOpen: Boolean,
@@ -131,7 +131,8 @@ private fun formulasIn(
     }
     // The cut is blanked so that its unpaired delimiter can't pair with a later one.
     val searched = StringBuilder(paragraph.text).apply { cut?.range?.forEach { setCharAt(it, ' ') } }.toString()
-    return (listOfNotNull(cut?.formula) + wholeFormulas(paragraph, searched))
+    val whole = delimitedFormulas(searched).map { ScreenFormula(it.display, it.content, paragraph.runsOf(it.range)) }
+    return (listOfNotNull(cut?.formula) + whole)
         .sortedWith(compareBy({ it.firstRow }, { it.runs.first().startColumn }))
 }
 
@@ -185,15 +186,18 @@ private fun formulaCutAtBottom(
     return CutFormula(formula, opener until end)
 }
 
-private fun wholeFormulas(paragraph: Paragraph, searched: String): List<ScreenFormula> {
-    val formulas = mutableListOf<ScreenFormula>()
-    val taken = BooleanArray(searched.length)
+/** A formula's place in a text: [range] spans its delimiters, and [content] is what they enclose, trimmed. */
+internal class DelimitedFormula(val display: Boolean, val range: IntRange, val content: String)
+
+/** The `$$…$$` and `\[…\]` formulas in [text], then the `$…$` and `\(…\)` ones that overlap none before them. */
+internal fun delimitedFormulas(text: String): List<DelimitedFormula> {
+    val formulas = mutableListOf<DelimitedFormula>()
+    val taken = BooleanArray(text.length)
     for ((pattern, display) in listOf(DISPLAY to true, PANDOC_INLINE to false)) {
-        for (match in pattern.findAll(searched)) {
+        for (match in pattern.findAll(text)) {
             if (match.range.any { taken[it] }) continue
             match.range.forEach { taken[it] = true }
-            val screenText = (match.groups[1] ?: match.groups[2])!!.value.trim()
-            formulas += ScreenFormula(display, screenText, paragraph.runsOf(match.range))
+            formulas += DelimitedFormula(display, match.range, (match.groups[1] ?: match.groups[2])!!.value.trim())
         }
     }
     return formulas

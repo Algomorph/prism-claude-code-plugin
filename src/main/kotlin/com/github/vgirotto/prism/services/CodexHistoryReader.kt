@@ -270,11 +270,22 @@ class CodexHistoryReader(
         )
     }
 
-    private companion object {
+    companion object {
         /** `sessions/YYYY/MM/DD/rollout-*.jsonl` */
-        const val SESSION_TREE_DEPTH = 4
+        private const val SESSION_TREE_DEPTH = 4
 
         /** `session_meta` is the first record; the slack absorbs a stray leading line. */
-        const val META_SCAN_LINES = 5
+        private const val META_SCAN_LINES = 5
+
+        /** The joined `content[].text` of an assistant `response_item` message, or null for any other record. */
+        fun assistantText(json: JsonObject): String? {
+            if (json.get("type")?.asString != "response_item") return null
+            val payload = json.getAsJsonObject("payload") ?: return null
+            if (payload.get("type")?.asString != "message" || payload.get("role")?.asString != "assistant") return null
+            val content = payload.get("content")?.takeIf { it.isJsonArray } ?: return null
+            return content.asJsonArray
+                .mapNotNull { part -> part.takeIf { it.isJsonObject }?.asJsonObject?.get("text")?.asString }
+                .joinToString("\n")
+        }
     }
 }
