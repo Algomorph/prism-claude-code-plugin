@@ -1,5 +1,6 @@
 package com.github.vgirotto.prism.services
 
+import com.google.gson.JsonParser
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -161,5 +162,15 @@ class CodexHistoryReaderTest {
         val reader = CodexHistoryReader(project, tmp.resolve("sessions").toFile())
         assertEquals(listOf("session-ok"), reader.listConversations().map { it.sessionId })
         assertTrue(reader.searchConversations("Refactor").isNotEmpty())
+    }
+
+    @Test
+    fun `assistantText reads only assistant response items`() {
+        fun record(type: String, payload: String) =
+            JsonParser.parseString("""{"type":"$type","payload":$payload}""").asJsonObject
+        val reply = """{"type":"message","role":"assistant","content":[{"type":"output_text","text":"one"},{"type":"output_text","text":"two"}]}"""
+        assertEquals("one\ntwo", CodexHistoryReader.assistantText(record("response_item", reply)))
+        assertNull(CodexHistoryReader.assistantText(record("response_item", reply.replace("assistant", "user"))))
+        assertNull(CodexHistoryReader.assistantText(record("event_msg", """{"type":"agent_message","message":"hi"}""")))
     }
 }

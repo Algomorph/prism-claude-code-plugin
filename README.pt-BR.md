@@ -95,6 +95,21 @@ Nas IDEs anteriores, as fontes ficam em **Settings → Editor → Color Scheme �
 
 ---
 
+### 🧮 Matemática Renderizada
+
+Quando o Claude Code ou o Codex escreve LaTeX num chat, o Prism desenha cada fórmula tipografada sobre o texto no terminal: `$…$` e `\(…\)` no meio do texto, `$$…$$` e `\[…\]` como blocos. O LaTeX vem das próprias mensagens do agente na transcrição do chat, não da tela, então uma fórmula que o renderizador de markdown do agente estragou ainda sai correta. Uma fórmula que aparece só no seu prompt, ou dentro de código, fica como texto.
+
+- Passe o mouse sobre uma fórmula, ou selecione por cima dela, para ver o texto do terminal. A cópia sempre traz o texto do terminal.
+- Uma fórmula no meio do texto costuma ser mais estreita que o código-fonte, então deixa um espaço antes do texto que vem depois.
+- O Codex muitas vezes escreve matemática com símbolos Unicode em vez de LaTeX. Esse texto fica como está.
+- Uma fórmula que o JLaTeXMath não consegue tipografar fica como texto.
+
+Desative em **Renderizar fórmulas LaTeX nos chats**, em **Settings › Tools › Prism › Aparência**.
+
+O Prism inclui o [JLaTeXMath](https://github.com/opencollab/jlatexmath) 1.0.7, sem modificações, sob a GPL-2.0-or-later com a Classpath Exception. O código-fonte está em <https://github.com/opencollab/jlatexmath>.
+
+---
+
 ### 📝 Painel de Mudanças do Agente
 
 Diff view automático de todos os arquivos modificados por interação — diff side-by-side nativo da IDE com navegação entre interações. Funciona tanto para sessões Claude quanto Codex.

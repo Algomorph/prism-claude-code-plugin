@@ -190,24 +190,17 @@ class ClaudeHistoryReader(private val projectBasePath: String?) : HistoryReader 
             val contentArray = msg?.get("content")
 
             if (contentArray != null && contentArray.isJsonArray) {
-                val sb = StringBuilder()
                 for (element in contentArray.asJsonArray) {
                     if (!element.isJsonObject) continue
                     val obj = element.asJsonObject
-                    val contentType = obj.get("type")?.asString
-                    when (contentType) {
-                        "text" -> sb.appendLine(obj.get("text")?.asString ?: "")
-                        "tool_use" -> {
-                            val toolName = obj.get("name")?.asString ?: "unknown"
-                            val toolId = obj.get("id")?.asString ?: ""
-                            toolUses.add(ToolUseEntry(toolName, toolId))
-                        }
+                    if (obj.get("type")?.asString == "tool_use") {
+                        val toolName = obj.get("name")?.asString ?: "unknown"
+                        val toolId = obj.get("id")?.asString ?: ""
+                        toolUses.add(ToolUseEntry(toolName, toolId))
                     }
                 }
-                content = sb.toString().trim()
-            } else {
-                content = contentArray?.asString ?: ""
             }
+            content = assistantText(json) ?: contentArray?.asString ?: ""
         }
 
         return ConversationMessage(
@@ -239,6 +232,18 @@ class ClaudeHistoryReader(private val projectBasePath: String?) : HistoryReader 
     private fun fileContainsQuery(file: File, lowerQuery: String): Boolean {
         return file.useLines { lines ->
             lines.any { it.lowercase().contains(lowerQuery) }
+        }
+    }
+
+    companion object {
+        /** The joined `text` blocks of an `assistant` record, or null for any other record. */
+        fun assistantText(json: JsonObject): String? {
+            if (json.get("type")?.asString != "assistant") return null
+            val content = json.getAsJsonObject("message")?.get("content")?.takeIf { it.isJsonArray } ?: return null
+            return content.asJsonArray
+                .filter { it.isJsonObject && it.asJsonObject.get("type")?.asString == "text" }
+                .joinToString("\n") { it.asJsonObject.get("text")?.asString ?: "" }
+                .trim()
         }
     }
 }

@@ -177,4 +177,22 @@ class AgentSettingsStateTest {
         assertEquals("/opt/claude", state.claudePath)
         assertTrue(state.smartCopy)
     }
+
+    @Test
+    fun `rendering math defaults on and is mutable`() {
+        val settings = AgentSettingsState()
+        assertTrue(settings.renderMath)
+        settings.renderMath = false
+        assertFalse(settings.state.renderMath)
+    }
+
+    @Test
+    fun `rendering math stays on when loading settings saved before it existed`() {
+        val saved = JDOMUtil.load("""<State><option name="claudePath" value="/opt/claude" /></State>""")
+
+        val state = XmlSerializer.deserialize(saved, AgentSettingsState.State::class.java)
+
+        assertEquals("/opt/claude", state.claudePath)
+        assertTrue(state.renderMath)
+    }
 }

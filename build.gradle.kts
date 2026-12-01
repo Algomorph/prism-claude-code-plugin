@@ -20,6 +20,7 @@ kotlin {
 
 dependencies {
     implementation("org.commonmark:commonmark:0.30.0")
+    implementation("org.scilab.forge:jlatexmath:1.0.7")
 
     intellijPlatform {
         val platformType = providers.gradleProperty("platformType")

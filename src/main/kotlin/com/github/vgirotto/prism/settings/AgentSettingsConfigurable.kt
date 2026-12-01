@@ -3,6 +3,7 @@ package com.github.vgirotto.prism.settings
 import com.github.vgirotto.prism.i18n.PrismBundle
 import com.github.vgirotto.prism.model.AgentCli
 import com.github.vgirotto.prism.services.AgentSettingsState
+import com.github.vgirotto.prism.toolwindow.PrismTerminalPanel
 import com.github.vgirotto.prism.toolwindow.TabStep
 import com.github.vgirotto.prism.toolwindow.TabSwitchKeys
 import com.intellij.icons.AllIcons
@@ -117,6 +118,11 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                 checkBox(PrismBundle.message("settings.show.changes"))
                     .bindSelected(settings::showChangesOnStartup)
             }
+            row {
+                checkBox(PrismBundle.message("settings.render.math"))
+                    .bindSelected(settings::renderMath)
+                    .comment(PrismBundle.message("settings.render.math.comment"))
+            }
         }
 
         group(PrismBundle.message("settings.group.keys")) {
@@ -205,6 +211,7 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                     .comment(PrismBundle.message("settings.max.file.size.comment"))
             }
         }
+        onApply { PrismTerminalPanel.repaintAll() }
     }
 
     /** Opens Keymap at Select Next Tab, in this Settings dialog when there is one. */

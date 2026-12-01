@@ -22,6 +22,7 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
         var smartCopy: Boolean = true,
         var shellPath: String = System.getenv("SHELL") ?: "/bin/zsh",
         var showChangesOnStartup: Boolean = true,
+        var renderMath: Boolean = true,
         var showStatusBarWidget: Boolean = true,
         var excludedPatterns: String = DEFAULT_EXCLUDED_PATTERNS,
         var maxFileSizeKb: Int = 512,
@@ -71,6 +72,11 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
     var showChangesOnStartup: Boolean
         get() = state.showChangesOnStartup
         set(value) { state.showChangesOnStartup = value }
+
+    /** Whether chat terminals draw the LaTeX formulas the agent writes typeset over their text. */
+    var renderMath: Boolean
+        get() = state.renderMath
+        set(value) { state.renderMath = value }
 
     var showStatusBarWidget: Boolean
         get() = state.showStatusBarWidget

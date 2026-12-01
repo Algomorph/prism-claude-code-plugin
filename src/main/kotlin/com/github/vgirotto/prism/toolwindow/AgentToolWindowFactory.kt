@@ -525,6 +525,7 @@ class AgentToolWindowFactory : ToolWindowFactory, DumbAware {
                     }
                     content.putUserData(SESSION_ID_KEY, result.sessionId)
                     pm.getSession(result.sessionId)?.let(tracker::attach)
+                    terminalWidget.transcriptPath = { pm.getSession(result.sessionId)?.identity?.transcriptPath }
 
                     ApplicationManager.getApplication().invokeLater {
                         val manager = content.manager
