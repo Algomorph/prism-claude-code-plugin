@@ -28,7 +28,7 @@ data class ScreenFormula(
 }
 
 private val DISPLAY = Regex("""\$\$(.+?)\$\$|\\\[(.+?)\\]""", RegexOption.DOT_MATCHES_ALL)
-private val PANDOC_INLINE = Regex("""(?<![\\$\w])\$(?![\s$])((?:[^$\\\n]|\\.)+?)(?<![\s\\])\$(?![\d$])|\\\((.+?)\\\)""")
+private val PANDOC_INLINE = Regex("""(?<![\\$\w])\$(?![\s$])([^$\\\n]*+(?:\\.[^$\\\n]*+)*+)(?<![\s\\])\$(?![\d$])|\\\((.+?)\\\)""")
 
 /** Finds `$…$`, `$$…$$`, `\(…\)` and `\[…\]` formulas, completing those an open edge cuts with [completeFragment]. */
 fun findScreenFormulas(

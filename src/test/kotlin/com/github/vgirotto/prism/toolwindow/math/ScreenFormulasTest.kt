@@ -38,6 +38,14 @@ class ScreenFormulasTest {
     }
 
     @Test
+    fun `a long paragraph after a dollar sign or a long formula is matched without overflowing the stack`() {
+        val long = "x + ".repeat(5000) + "y"
+        assertEquals(emptyList<ScreenFormula>(), findScreenFormulas(rows("it costs \$5 and $long")))
+        assertEquals(listOf(long), findScreenFormulas(rows("so \$$long\$ holds")).map { it.screenText })
+        assertEquals(listOf("\\a".repeat(3000)), delimitedFormulas("\$" + "\\a".repeat(3000) + "\$").map { it.content })
+    }
+
+    @Test
     fun `a multi-line display formula covers all its rows`() {
         val formulas = findScreenFormulas(
             rows("  $$", """  \begin{aligned}""", """  a &= b \\""", "  c &= d", """  \end{aligned}""", "  $$"),
