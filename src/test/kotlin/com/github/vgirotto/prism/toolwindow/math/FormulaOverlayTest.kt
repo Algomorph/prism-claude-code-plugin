@@ -130,6 +130,14 @@ class FormulaOverlayTest {
     }
 
     @Test
+    fun `a centred display formula is not painted when the selection touches the blank cells beside its source`() {
+        write(0, "  $$ x + y $$")
+        transcriptSays("$$ x + y $$")
+        assertEquals(listOf("x + y"), paint())
+        assertEquals(emptyList<String?>(), paint(selection = TerminalSelection(Point(30, 0), Point(35, 0))))
+    }
+
+    @Test
     fun `a formula under the pointer or touched by the selection is not painted`() {
         write(0, "so \$x\$ and \$y\$")
         transcriptSays("\$x\$ \$y\$")

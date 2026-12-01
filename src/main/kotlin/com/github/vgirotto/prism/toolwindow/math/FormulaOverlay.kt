@@ -132,8 +132,14 @@ internal class FormulaOverlay(
     private fun formulaAt(point: Point?): PlacedFormula? =
         point?.let { p -> hitAreas.firstOrNull { (_, areas) -> areas.any { it.contains(p) } }?.first }
 
-    private fun PlacedFormula.isTouchedBy(selection: TerminalSelection?) = selection != null &&
-        formula.runs.any { selection.intersects(it.startColumn, it.row, it.endColumn - it.startColumn) }
+    private fun PlacedFormula.isTouchedBy(selection: TerminalSelection?): Boolean {
+        if (selection == null) return false
+        if (!formula.display || !isAloneOnItsRows) {
+            return formula.runs.any { selection.intersects(it.startColumn, it.row, it.endColumn - it.startColumn) }
+        }
+        val start = formula.runs.minOf { it.startColumn }
+        return (formula.firstRow..formula.lastRow).any { selection.intersects(start, it, buffer.width - start) }
+    }
 
     private fun formulasOnScreen(scrollOrigin: Int, visibleRows: Int): List<PlacedFormula> {
         val fullscreen = buffer.isUsingAlternateBuffer
