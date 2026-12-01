@@ -7,6 +7,10 @@ e este projeto segue o [Versionamento Semântico](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Adicionado
+
+- **Matemática renderizada**: as fórmulas LaTeX que o Claude Code e o Codex escrevem num chat são desenhadas tipografadas sobre o texto: `$…$` e `\(…\)` no meio do texto, na linha e no tamanho do texto, e `$$…$$` e `\[…\]` como blocos centralizados, inclusive as que a visão de um agente em tela cheia deixa cortadas. O LaTeX vem das próprias mensagens do agente na transcrição do chat, então uma fórmula que o renderizador do agente estragou sai correta, e os cifrões do seu prompt ou de código ficam como texto. Passe o mouse sobre uma fórmula, ou selecione por cima dela, para ver o texto do terminal; a cópia traz esse texto. Uma fórmula no meio do texto costuma ser mais estreita que o código-fonte e deixa um espaço antes do texto que vem depois. Vem ativada; desative-a com **Renderizar fórmulas LaTeX nos chats** em **Settings › Tools › Prism › Aparência**.
+
 ## [1.6.0] — 2026-11-29
 
 ### Adicionado

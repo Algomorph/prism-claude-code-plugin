@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Rendered math**: LaTeX formulas that Claude Code and Codex write in a chat are drawn typeset over their text: `$…$` and `\(…\)` inline, on the text line at its size, and `$$…$$` and `\[…\]` as centred blocks, including those a fullscreen agent's view cuts off. The LaTeX is taken from the agent's own messages in the chat's transcript, so a formula the agent's renderer damaged still typesets correctly, and dollar signs in your prompt or in code stay as text. Hover over a formula, or select across it, to see its terminal text; copying yields that text. An inline formula is usually narrower than its source and leaves a gap before the text that follows. It is on by default; turn it off with **Render LaTeX math in chats** in **Settings › Tools › Prism › Appearance**.
+
 ## [1.6.0] — 2026-11-29
 
 ### Added

@@ -167,6 +167,21 @@ On older IDEs, font settings are under **Settings → Editor → Color Scheme �
 
 ---
 
+### 🧮 Rendered Math
+
+When Claude Code or Codex writes LaTeX in a chat, Prism draws each formula typeset over its text in the terminal: `$…$` and `\(…\)` inline, `$$…$$` and `\[…\]` as display blocks. The LaTeX comes from the agent's own messages in the chat's transcript, not from the screen, so a formula the agent's markdown renderer has damaged still typesets correctly. A formula that appears only in your prompt, or inside code, stays as text.
+
+- Hover over a formula, or select across it, to see its terminal text. Copying always yields the text on the terminal.
+- An inline formula is usually narrower than its source, so it leaves a gap before the text that follows it.
+- Codex often writes math as Unicode symbols rather than LaTeX. That text is left as it is.
+- A formula JLaTeXMath can't typeset stays as text.
+
+Turn it off with **Render LaTeX math in chats** in **Settings › Tools › Prism › Appearance**.
+
+Prism bundles [JLaTeXMath](https://github.com/opencollab/jlatexmath) 1.0.7, unmodified, under GPL-2.0-or-later with the Classpath Exception. Its source is at <https://github.com/opencollab/jlatexmath>.
+
+---
+
 ### ⚙️ Settings
 
 Configure shell, **default agent**, **Claude path**, **Codex path**, language, exclusions, auto-start, and toggles.
