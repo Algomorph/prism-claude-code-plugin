@@ -36,6 +36,22 @@ class FormulaTypesetterTest {
         assertNull(FormulaTypesetter.icon("""\notacommand{x}""", display = false, size = 14f))
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            """\includegraphics{missing.png}""",
+            """\newcommand{\half}{\frac{1}{2}} \half""",
+            """\renewcommand{\alpha}{a} \alpha""",
+            """\newenvironment{box}{[}{]} x""",
+            """\DeclareMathOperator{\Tr}{Tr} \Tr A""",
+            """\definecolor{ink}{rgb}{1,0,0} x""",
+            """\jlmExternalFont{Serif} x""",
+        ],
+    )
+    fun `a formula that would load a file or change JLaTeXMath's shared state is not typeset`(source: String) {
+        assertNull(FormulaTypesetter.icon(source, display = false, size = 14f))
+    }
+
     @Test
     fun `a fraction followed by a factor is parenthesised whole`() {
         assertEquals("""-{\left({1}/{2}\right)}e^{x}""", FormulaTypesetter.slashFractions("""-\frac{1}{2}e^{x}"""))
