@@ -65,12 +65,13 @@ fun hitAreas(placed: PlacedFormula, geometry: CellGeometry, textAreaRight: Int):
     return areas.onEach { it.grow(HOVER_SLOP_PX, HOVER_SLOP_PX) }
 }
 
-/** Paints each formula over its cells; one without a source, or that fails to typeset, keeps its terminal text. */
+/** Paints each formula over its visible rows; one without a source, or that fails to typeset, keeps its terminal text. */
 fun paintFormulas(graphics: Graphics2D, formulas: List<PlacedFormula>, geometry: CellGeometry, style: FormulaStyle) {
     for (placed in formulas) {
         if (placed.formula.runs.none { geometry.isVisible(it.row) }) continue
         val g = graphics.create() as Graphics2D
         try {
+            g.clipRect(0, 0, Int.MAX_VALUE, geometry.visibleRows * geometry.cellHeight)
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
             g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)

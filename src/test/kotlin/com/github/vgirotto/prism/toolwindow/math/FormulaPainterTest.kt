@@ -13,7 +13,11 @@ class FormulaPainterTest {
     private val unpainted = Color(128, 128, 128).rgb
     private val style = FormulaStyle(Color.BLACK, 13f, baseline = 12, textAreaRight = 200, background = { Color.WHITE })
 
-    private fun paint(vararg formulas: PlacedFormula, style: FormulaStyle = this.style): BufferedImage {
+    private fun paint(
+        vararg formulas: PlacedFormula,
+        style: FormulaStyle = this.style,
+        geometry: CellGeometry = this.geometry,
+    ): BufferedImage {
         val image = BufferedImage(200, 160, BufferedImage.TYPE_INT_RGB)
         val g = image.createGraphics()
         g.color = Color(unpainted)
@@ -69,6 +73,16 @@ class FormulaPainterTest {
         val ink = pixels(paint(PlacedFormula(formula, "x + y", isAloneOnItsRows = true))).filter { isInk(it.third) }
         val centre = (ink.minOf { it.first } + ink.maxOf { it.first }) / 2.0
         assertTrue(abs(centre - 100) <= geometry.cellWidth, "ink centred at $centre")
+    }
+
+    @Test
+    fun `a display formula running past the last visible row paints nothing below it`() {
+        val shown = geometry.copy(visibleRows = 4)
+        val formula = ScreenFormula(true, "x + y", listOf(CellRun(3, 0, 2), CellRun(4, 0, 5), CellRun(5, 0, 2)))
+        val changed = pixels(paint(PlacedFormula(formula, "x + y", isAloneOnItsRows = true), geometry = shown))
+            .filter { it.third != unpainted }
+        assertTrue(changed.isNotEmpty())
+        assertTrue(changed.all { (_, y) -> y < 4 * shown.cellHeight })
     }
 
     @Test
