@@ -188,6 +188,7 @@ Navegue por conversas anteriores com busca full-text. Retome qualquer sessão an
 Configure shell, **agente padrão**, **caminho do Claude**, **caminho do Codex**, idioma, exclusões, auto-start e toggles.
 Exclusões de snapshot aceitam nomes ou padrões curinga separados por vírgula, por exemplo `node_modules`, `cmake-build-*` ou `**/generated`.
 **Manter as abas de chat ao reiniciar a IDE** (ativada por padrão) reabre os chats do projeto na mesma ordem, cada um com o seu agente. **Manter as sessões ao reiniciar a IDE** (ativada por padrão, e disponível apenas com a primeira opção ativada) também retoma a conversa de cada chat, então você não precisa usar `/resume` após reiniciar.
+**Links para arquivos nos chats** escolhe quais caminhos de arquivo impressos por um agente viram links que abrem o arquivo no editor: **Todo arquivo existente** (o padrão), **Só caminhos com número de linha**, como `src/app.ts:42` ou `src/app.ts#L42`, ou **Nenhum**. O Claude Code e o Codex citam código nessa forma `caminho:linha`, então a opção do meio mantém essas citações clicáveis e deixa as menções de passagem a arquivos como texto. A escolha vale para a saída impressa depois que você a muda.
 
 <img src="docs/images/settings.png" width="60%" />
 

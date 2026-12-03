@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Smart copy**: text copied out of a Claude Code or Codex chat no longer ends each line with the spaces the agent pads its output with. It applies to the copy keys, the terminal's context-menu Copy, and copy-on-select. Leading and inner whitespace and blank lines are kept. It is on by default; turn it off in **Settings › Tools › Prism › General** to copy trailing whitespace verbatim.
 - **Rendered math**: LaTeX formulas that Claude Code and Codex write in a chat are drawn typeset over their text: `$…$` and `\(…\)` inline, on the text line at its size, and `$$…$$` and `\[…\]` as centred blocks, including those a fullscreen agent's view cuts off. The LaTeX is taken from the agent's own messages in the chat's transcript, so a formula the agent's renderer damaged still typesets correctly, and dollar signs in your prompt or in code stay as text. Hover over a formula, or select across it, to see its terminal text; copying yields that text. An inline formula is usually narrower than its source and leaves a gap before the text that follows. It is on by default; turn it off with **Render LaTeX math in chats** in **Settings › Tools › Prism › Appearance**.
+- **Link file paths in chats** setting: choose whether every existing file path an agent prints becomes a link, only paths with a line number such as `src/app.ts:42` (the form Claude Code and Codex cite code in), or none. It defaults to every file, as before; change it in **Settings › Tools › Prism › General**.
 
 ### Fixed
 

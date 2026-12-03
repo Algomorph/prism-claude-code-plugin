@@ -1,6 +1,7 @@
 package com.github.vgirotto.prism.services
 
 import com.github.vgirotto.prism.model.AgentCli
+import com.github.vgirotto.prism.model.FileLinks
 import com.intellij.openapi.util.JDOMUtil
 import com.intellij.util.xmlb.XmlSerializer
 import org.junit.jupiter.api.Assertions.*
@@ -194,5 +195,33 @@ class AgentSettingsStateTest {
 
         assertEquals("/opt/claude", state.claudePath)
         assertTrue(state.renderMath)
+    }
+
+    @Test
+    fun `file links default to every file and are mutable`() {
+        val settings = AgentSettingsState()
+        assertEquals(FileLinks.ALL, settings.fileLinks)
+        settings.fileLinks = FileLinks.WITH_LINE
+        assertEquals(FileLinks.WITH_LINE, settings.state.fileLinks)
+    }
+
+    @Test
+    fun `file links stay on every file when loading settings saved before the option existed`() {
+        val saved = JDOMUtil.load("""<State><option name="claudePath" value="/opt/claude" /></State>""")
+
+        val state = XmlSerializer.deserialize(saved, AgentSettingsState.State::class.java)
+
+        assertEquals("/opt/claude", state.claudePath)
+        assertEquals(FileLinks.ALL, state.fileLinks)
+    }
+
+    @Test
+    fun `a saved file links choice is read back`() {
+        val state = XmlSerializer.deserialize(
+            XmlSerializer.serialize(AgentSettingsState.State(fileLinks = FileLinks.NONE)),
+            AgentSettingsState.State::class.java,
+        )
+
+        assertEquals(FileLinks.NONE, state.fileLinks)
     }
 }
