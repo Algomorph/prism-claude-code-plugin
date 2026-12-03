@@ -1,5 +1,6 @@
 package com.github.vgirotto.prism.toolwindow
 
+import com.github.vgirotto.prism.model.FileLinks
 import com.intellij.openapi.project.Project
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -16,7 +17,8 @@ class TerminalFileLinkFilterTest {
     private val project = Proxy.newProxyInstance(
         Project::class.java.classLoader, arrayOf(Project::class.java),
     ) { _, method, _ -> error("Unexpected project access: ${method.name}") } as Project
-    private fun filter() = TerminalFileLinkFilter(dir) { path, line, column ->
+    private var linking = FileLinks.ALL
+    private fun filter() = TerminalFileLinkFilter(dir, { linking }) { path, line, column ->
         opened += Opened(path, line, column)
     }
 
@@ -111,5 +113,34 @@ class TerminalFileLinkFilterTest {
             item.hyperlinkInfo!!.navigate(project)
         }
         assertEquals(listOf(Opened(first, 1, 0), Opened(second, 2, 3)), opened)
+    }
+
+    @Test
+    fun `with only line links, a path without a line stays text`() {
+        val path = file("notes.md")
+        linking = FileLinks.WITH_LINE
+        for (text in listOf("see notes.md", "[notes](notes.md)", "open 'notes.md'", path.toUri().toString())) {
+            assertNull(filter().applyFilter(text, text.length), text)
+        }
+        checkLink("see notes.md:12", "notes.md:12", path, 11)
+        checkLink("[notes](notes.md#L3C4)", "notes.md#L3C4", path, 2, 3)
+    }
+
+    @Test
+    fun `with file links off, nothing is linked`() {
+        file("notes.md")
+        linking = FileLinks.NONE
+        for (text in listOf("notes.md", "notes.md:12", "[notes](notes.md#L3)")) {
+            assertNull(filter().applyFilter(text, text.length), text)
+        }
+    }
+
+    @Test
+    fun `a changed setting applies to the next line`() {
+        val filter = filter()
+        file("notes.md")
+        assertNotNull(filter.applyFilter("notes.md", 8))
+        linking = FileLinks.NONE
+        assertNull(filter.applyFilter("notes.md", 8))
     }
 }

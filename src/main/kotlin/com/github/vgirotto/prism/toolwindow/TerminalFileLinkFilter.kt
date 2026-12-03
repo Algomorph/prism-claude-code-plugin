@@ -1,5 +1,7 @@
 package com.github.vgirotto.prism.toolwindow
 
+import com.github.vgirotto.prism.model.FileLinks
+import com.github.vgirotto.prism.services.AgentSettingsState
 import com.intellij.execution.filters.Filter
 import com.intellij.execution.filters.HyperlinkInfo
 import com.intellij.openapi.application.ApplicationManager
@@ -11,12 +13,15 @@ import java.nio.file.Files
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 
-/** Links existing local files printed by an agent, relative to its project directory. */
+/** Links the existing local files an agent prints, relative to its project directory, that [linking] allows. */
 internal class TerminalFileLinkFilter(
     private val baseDirectory: Path,
+    private val linking: () -> FileLinks,
     private val openFile: (Path, Int, Int) -> Unit,
 ) : Filter {
     override fun applyFilter(line: String, entireLength: Int): Filter.Result? {
+        val allowed = linking()
+        if (allowed == FileLinks.NONE) return null
         val lineOffset = entireLength - line.length
         val links = candidates.findAll(line).mapNotNull { match ->
             val target = match.groups.drop(1).firstNotNullOf { it }
@@ -24,6 +29,7 @@ internal class TerminalFileLinkFilter(
             val reference = target.value.let { if (angleWrapped) it.substring(1, it.length - 1) else it }
                 .trimEnd('.', ',', ';', '!', '?')
             val position = location.find(reference)
+            if (position == null && allowed == FileLinks.WITH_LINE) return@mapNotNull null
             val path = resolveFile(position?.let { reference.substring(0, it.range.first) } ?: reference)
                 ?: return@mapNotNull null
             val numbers = position?.groupValues?.drop(1)?.filter { it.isNotEmpty() }.orEmpty()
@@ -61,6 +67,7 @@ internal class TerminalFileLinkFilter(
 
         fun forProject(project: Project): TerminalFileLinkFilter = TerminalFileLinkFilter(
             Path.of(project.basePath ?: System.getProperty("user.home")),
+            { AgentSettingsState.getInstance().fileLinks },
         ) { path, line, column ->
             ApplicationManager.getApplication().invokeLater {
                 if (!project.isDisposed) {
