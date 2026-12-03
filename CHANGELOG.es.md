@@ -7,6 +7,10 @@ y este proyecto sigue el [Versionado Semántico](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Añadido
+
+- Opción **Enlaces a archivos en los chats**: elige si toda ruta de archivo existente que imprime un agente se vuelve enlace, solo las rutas con número de línea, como `src/app.ts:42` (la forma en que Claude Code y Codex citan código), o ninguna. Por defecto sigue siendo todo archivo; cámbiala en **Settings › Tools › Prism › General**.
+
 ## [1.6.0] — 2026-11-29
 
 ### Añadido

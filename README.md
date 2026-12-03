@@ -172,6 +172,7 @@ On older IDEs, font settings are under **Settings → Editor → Color Scheme �
 Configure shell, **default agent**, **Claude path**, **Codex path**, language, exclusions, auto-start, and toggles.
 Snapshot exclusions accept comma-separated names or wildcard patterns, for example `node_modules`, `cmake-build-*`, or `**/generated`.
 **Persist LLM chat tabs on IDE restart** (on by default) reopens a project's chats in the same order, each on its agent. **Persist LLM sessions on IDE restart** (on by default, and available only while the first option is on) also resumes each chat's conversation, so you don't have to run `/resume` after a restart.
+**Link file paths in chats** chooses which file paths an agent prints become links that open the file in the editor: **Every existing file** (the default), **Only paths with a line number**, such as `src/app.ts:42` or `src/app.ts#L42`, or **None**. Claude Code and Codex both cite code in that `path:line` form, so the middle choice keeps their citations clickable and leaves passing mentions of files as text. The choice applies to output printed after you change it.
 
 <img src="docs/images/settings.png" width="60%" />
 

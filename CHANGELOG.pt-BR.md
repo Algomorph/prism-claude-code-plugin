@@ -7,6 +7,10 @@ e este projeto segue o [Versionamento Semântico](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Adicionado
+
+- Opção **Links para arquivos nos chats**: escolha se todo caminho de arquivo existente impresso por um agente vira link, só os caminhos com número de linha, como `src/app.ts:42` (a forma em que o Claude Code e o Codex citam código), ou nenhum. O padrão continua sendo todo arquivo; mude em **Settings › Tools › Prism › Geral**.
+
 ## [1.6.0] — 2026-11-29
 
 ### Adicionado

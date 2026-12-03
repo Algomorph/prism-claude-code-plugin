@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Link file paths in chats** setting: choose whether every existing file path an agent prints becomes a link, only paths with a line number such as `src/app.ts:42` (the form Claude Code and Codex cite code in), or none. It defaults to every file, as before; change it in **Settings › Tools › Prism › General**.
+
 ## [1.6.0] — 2026-11-29
 
 ### Added
