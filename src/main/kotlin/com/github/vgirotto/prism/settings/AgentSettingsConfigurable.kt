@@ -2,6 +2,7 @@ package com.github.vgirotto.prism.settings
 
 import com.github.vgirotto.prism.i18n.PrismBundle
 import com.github.vgirotto.prism.model.AgentCli
+import com.github.vgirotto.prism.model.FileLinks
 import com.github.vgirotto.prism.services.AgentSettingsState
 import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.options.BoundConfigurable
@@ -52,6 +53,21 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                     .bindSelected(settings::persistChatSessions)
                     .enabledIf(persistTabs.selected)
                     .comment(PrismBundle.message("settings.persist.sessions.comment"))
+            }
+            row(PrismBundle.message("settings.file.links")) {
+                val labels = mapOf(
+                    FileLinks.ALL to "settings.file.links.all",
+                    FileLinks.WITH_LINE to "settings.file.links.with.line",
+                    FileLinks.NONE to "settings.file.links.none",
+                )
+                comboBox(
+                    FileLinks.entries,
+                    SimpleListCellRenderer.create<FileLinks> { label, value, _ ->
+                        label.text = value?.let { PrismBundle.message(labels.getValue(it)) }.orEmpty()
+                    },
+                )
+                    .bindItem({ settings.fileLinks }, { settings.fileLinks = it ?: FileLinks.ALL })
+                    .comment(PrismBundle.message("settings.file.links.comment"))
             }
             row(PrismBundle.message("settings.default.cli")) {
                 val labels = mapOf(

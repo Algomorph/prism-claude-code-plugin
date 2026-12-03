@@ -1,6 +1,7 @@
 package com.github.vgirotto.prism.services
 
 import com.github.vgirotto.prism.model.AgentCli
+import com.github.vgirotto.prism.model.FileLinks
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
@@ -27,6 +28,7 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
         var language: String = "en",
         var persistChatTabs: Boolean = true,
         var persistChatSessions: Boolean = true,
+        var fileLinks: FileLinks = FileLinks.ALL,
     )
 
     private var state = State()
@@ -57,6 +59,11 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
     var autoStartOnOpen: Boolean
         get() = state.autoStartOnOpen
         set(value) { state.autoStartOnOpen = value }
+
+    /** Which file paths printed in a chat become links that open the file. */
+    var fileLinks: FileLinks
+        get() = state.fileLinks
+        set(value) { state.fileLinks = value }
 
     var shellPath: String
         get() = state.shellPath
