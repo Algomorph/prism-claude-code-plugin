@@ -52,6 +52,43 @@ internal fun rowsToRead(fullscreen: Boolean, historyLines: Int, height: Int, scr
     return first..minOf(height - 1, scrollOrigin + visibleRows + MARGIN_ROWS)
 }
 
+/** Pairs each formula with its source, dropping those without one, and gives each display block its [DisplayRoom]. */
+internal fun placeFormulas(
+    formulas: List<ScreenFormula>,
+    rowText: (Int) -> String?,
+    sourceFor: (String) -> String?,
+): List<PlacedFormula> {
+    val placed = formulas.mapNotNull { place(it, rowText, sourceFor) }
+    val blocks = placed.filter { it.isCentredBlock() }
+    val blockRows = blocks.flatMap { it.formula.firstRow..it.formula.lastRow }.toSet()
+    return placed.map { if (it in blocks) it.copy(room = roomAround(it.formula, rowText, blockRows)) else it }
+}
+
+private fun PlacedFormula.isCentredBlock() = formula.display && isAloneOnItsRows && formula.cutBy == null
+
+private fun place(formula: ScreenFormula, rowText: (Int) -> String?, sourceFor: (String) -> String?): PlacedFormula? {
+    val rowsAloneOn = formula.rowsAloneOn(rowText)
+    if (formula.cutBy != null) {
+        val ownRuns = formula.runs.filter { it.row in rowsAloneOn }
+        if (ownRuns.isEmpty()) return null
+        return PlacedFormula(formula.copy(runs = ownRuns), formula.completedSource, isAloneOnItsRows = true)
+    }
+    val source = sourceFor(formula.screenText) ?: return null
+    return PlacedFormula(formula, source, isAloneOnItsRows = rowsAloneOn.size == formula.runs.distinctBy { it.row }.size)
+}
+
+private fun roomAround(formula: ScreenFormula, rowText: (Int) -> String?, blockRows: Set<Int>): DisplayRoom {
+    fun blankFrom(row: Int, step: Int) = generateSequence(row) { it + step }.takeWhile { rowText(it)?.isBlank() == true }.count()
+    val above = blankFrom(formula.firstRow - 1, -1)
+    val below = blankFrom(formula.lastRow + 1, 1)
+    return DisplayRoom(
+        blankAbove = above,
+        blankBelow = below,
+        facesDisplayAbove = formula.firstRow - 1 - above in blockRows,
+        facesDisplayBelow = formula.lastRow + 1 + below in blockRows,
+    )
+}
+
 /** Draws the formulas on [panel]'s terminal [buffer] typeset, with sources from the transcript at [transcriptPath]. */
 internal class FormulaOverlay(
     private val buffer: TerminalTextBuffer,
@@ -86,7 +123,7 @@ internal class FormulaOverlay(
 
     private var findingKey: FindingKey? = null
     private var found: List<PlacedFormula> = emptyList()
-    private var hitAreas: List<Pair<PlacedFormula, List<Rectangle>>> = emptyList()
+    private var hitAreas: Map<PlacedFormula, List<Rectangle>> = emptyMap()
     private var pointer: Point? = null
 
     /** How many times formulas were looked for on the terminal. */
@@ -110,11 +147,11 @@ internal class FormulaOverlay(
         val geometry = CellGeometry(view.cellWidth, view.cellHeight, view.insetX, view.scrollOrigin, visibleRows)
         val textAreaRight = view.insetX + buffer.width * view.cellWidth
         val formulas = formulasOnScreen(view.scrollOrigin, visibleRows)
-        hitAreas = formulas.map { it to hitAreas(it, geometry, textAreaRight) }
-        val hovered = formulaAt(pointer)
-        painted = formulas.filter { it != hovered && !it.isTouchedBy(selection) }
         val style = FormulaStyle(view.foreground, view.fontSize, view.baseline, textAreaRight, ::background)
-        paintFormulas(g, painted, geometry, style)
+        hitAreas = formulas.associateWith { hitAreas(it, geometry, style) }
+        val hovered = formulaAt(pointer)
+        val shown = formulas.filter { it != hovered && !it.isTouchedBy(selection, geometry) }
+        painted = paintFormulas(g, shown, geometry, style)
     }
 
     /** Moves the pointer to [point], or off the panel when null, and repaints if another formula is now under it. */
@@ -130,15 +167,22 @@ internal class FormulaOverlay(
     }
 
     private fun formulaAt(point: Point?): PlacedFormula? =
-        point?.let { p -> hitAreas.firstOrNull { (_, areas) -> areas.any { it.contains(p) } }?.first }
+        point?.let { p -> hitAreas.entries.firstOrNull { (_, areas) -> areas.any { it.contains(p) } }?.key }
 
-    private fun PlacedFormula.isTouchedBy(selection: TerminalSelection?): Boolean {
+    private fun PlacedFormula.isTouchedBy(selection: TerminalSelection?, geometry: CellGeometry): Boolean {
         if (selection == null) return false
         if (!formula.display || !isAloneOnItsRows) {
             return formula.runs.any { selection.intersects(it.startColumn, it.row, it.endColumn - it.startColumn) }
         }
         val start = formula.runs.minOf { it.startColumn }
-        return (formula.firstRow..formula.lastRow).any { selection.intersects(start, it, buffer.width - start) }
+        return rowsCovered(geometry).any { selection.intersects(start, it, buffer.width - start) }
+    }
+
+    /** The rows a display formula's hit area reaches, which include blank rows it is drawn over. */
+    private fun PlacedFormula.rowsCovered(geometry: CellGeometry): IntRange {
+        val area = hitAreas[this]?.singleOrNull() ?: return formula.firstRow..formula.lastRow
+        fun rowAt(y: Int) = geometry.scrollOrigin + Math.floorDiv(y, geometry.cellHeight)
+        return minOf(formula.firstRow, rowAt(area.y + HOVER_SLOP_PX))..maxOf(formula.lastRow, rowAt(area.y + area.height - HOVER_SLOP_PX - 1))
     }
 
     private fun formulasOnScreen(scrollOrigin: Int, visibleRows: Int): List<PlacedFormula> {
@@ -161,20 +205,9 @@ internal class FormulaOverlay(
             openBottom = fullscreen,
             completeFragment = transcript::completeFragment,
         )
-        found = formulas.mapNotNull { place(it, textByRow::get) }
+        found = placeFormulas(formulas, textByRow::get, transcript::sourceFor)
         findingKey = key
         return found
-    }
-
-    private fun place(formula: ScreenFormula, rowText: (Int) -> String?): PlacedFormula? {
-        val rowsAloneOn = formula.rowsAloneOn(rowText)
-        if (formula.cutBy != null) {
-            val ownRuns = formula.runs.filter { it.row in rowsAloneOn }
-            if (ownRuns.isEmpty()) return null
-            return PlacedFormula(formula.copy(runs = ownRuns), formula.completedSource, isAloneOnItsRows = true)
-        }
-        val source = transcript.sourceFor(formula.screenText) ?: return null
-        return PlacedFormula(formula, source, isAloneOnItsRows = rowsAloneOn.size == formula.runs.distinctBy { it.row }.size)
     }
 
     private fun background(run: CellRun): Color {
