@@ -72,8 +72,30 @@ class FormulaOverlayTest {
         paint(view(scrollOrigin = 3, rows = 5))
         assertEquals(4, overlay.findings)
         transcriptSays("\$x\$")
-        assertEquals(listOf("x"), paint(view(scrollOrigin = 3, rows = 5)))
+        paint(view(scrollOrigin = 3, rows = 5))
         assertEquals(5, overlay.findings)
+        assertEquals(listOf("x"), paint())
+    }
+
+    @Test
+    fun `a display block's room is the blank rows around it, shared with a facing display block`() {
+        val rows = listOf("text", "", "\$\$a\$\$", "", "", "\$\$b\$\$", "text", "", "  \$\$c\$\$ and text")
+        val rowText = { row: Int -> rows.getOrNull(row) }
+        val found = findScreenFormulas(rows.mapIndexed { row, cells -> ScreenRow(row, cells, wrapsIntoNext = false) })
+        val rooms = placeFormulas(found, rowText) { it }.associate { it.source to it.room }
+        assertEquals(DisplayRoom(blankAbove = 1, blankBelow = 2, facesDisplayBelow = true), rooms["a"])
+        assertEquals(DisplayRoom(blankAbove = 2, blankBelow = 0, facesDisplayAbove = true), rooms["b"])
+        assertEquals(DisplayRoom(), rooms["c"])
+    }
+
+    @Test
+    fun `a selection in the blank rows a display formula is drawn over keeps it from being painted`() {
+        write(0, "text")
+        write(2, "\$\$\\dfrac{a}{\\dfrac{b}{c}}\$\$")
+        write(4, "text")
+        transcriptSays("\$\$\\dfrac{a}{\\dfrac{b}{c}}\$\$")
+        assertEquals(listOf("\\dfrac{a}{\\dfrac{b}{c}}"), paint())
+        assertEquals(emptyList<String?>(), paint(selection = TerminalSelection(Point(20, 1), Point(25, 1))))
     }
 
     @Test
