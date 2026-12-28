@@ -10,7 +10,9 @@ import java.nio.file.Path
 /**
  * Devin: the CLI's own terminal title is `devin: <dirname>` — it carries neither the chat
  * name nor the session id, so it is only a "this is a Devin frame" marker ([parseTitle]).
- * The tab keeps its placeholder name.
+ * The tab's name therefore does not come from the title: the tracker reads it from
+ * `devin list` through a [ChatSessionTracker.NameSource] wired per tab, so the tab follows
+ * Devin's auto-generated and `/rename`d session names instead of keeping the placeholder.
  *
  * Identity instead comes from Devin's on-disk session locks ([DevinLockIdentitySource]):
  * a live session holds `session_locks/<id>.lock` containing a worker PID. A lock is stale

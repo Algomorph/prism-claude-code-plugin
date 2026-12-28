@@ -496,12 +496,24 @@ class AgentToolWindowFactory : ToolWindowFactory, DumbAware {
             // terminal starts (below), so the first title — a resumed chat's name — is not missed.
             val strategy = cli.newSessionStrategy()
             val resumedTitle = resumedName?.let { TabTitle(ChatName(it).display(), it) }
+            // Devin's title carries no name; its session name lives in `devin list`. Poll the
+            // catalog so the tab follows Devin's auto-generated and `/rename`d names the way the
+            // other agents' titles do. The other CLIs name the chat in the title: no source.
+            val nameSource = if (cli == AgentCli.DEVIN) {
+                val catalog = DevinSessionCatalog(project.basePath)
+                ChatSessionTracker.NameSource { identity ->
+                    identity?.sessionId?.let { id -> catalog.titleOf(id)?.takeIf(String::isNotBlank) }
+                }
+            } else {
+                null
+            }
             val tracker = ChatSessionTracker(
                 strategy,
                 placeholder = sessionName,
                 show = { title -> applyTabTitle(content, cli, title) },
                 initial = resumedTitle,
                 renamed = { session -> AgentProcessManager.getInstance(project).sessionChanged(session) },
+                nameSource = nameSource,
             )
             val terminal = terminalWidget.terminal
             terminal.addApplicationTitleListener(tracker)

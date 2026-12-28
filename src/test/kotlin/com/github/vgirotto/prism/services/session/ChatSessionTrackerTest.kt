@@ -493,4 +493,94 @@ class ChatSessionTrackerTest {
         tracker.onApplicationTitleChanged(codexTitle(idA, "Reply ok"))
         assertEquals(emptyList<TabTitle>(), shown)
     }
+
+    // ── Name source: a CLI whose title carries no name (Devin's `devin: <dir>`) ──
+
+    /** A strategy whose every title is an unnamed reading, like Devin's. */
+    private fun unnamedStrategy() = FakeStrategy { TitleReading.Unnamed(null) }
+
+    private fun nameTracker(nameSource: ChatSessionTracker.NameSource, initial: TabTitle? = null) =
+        ChatSessionTracker(
+            unnamedStrategy(), "Chat #3", { shown += it }, { renamed += it.name }, scheduler,
+            nameSource = nameSource, initial = initial,
+        )
+
+    @Test
+    fun `the polled name reaches the tab although the title carries none`() {
+        var stored: String? = null
+        val tracker = nameTracker(ChatSessionTracker.NameSource { stored })
+        tracker.attach(session().apply { identity = SessionIdentity("sid", null) })
+        tracker.onApplicationTitleChanged("devin: prism-project")
+        assertEquals(TabTitle("Chat #3", null), shown.last()) // The title alone: placeholder.
+
+        stored = "Generated name"
+        scheduler.tick() // The name poll reads the store.
+        assertEquals(TabTitle("Generated name", "Generated name"), shown.last())
+        assertEquals("Generated name", renamed.last())
+    }
+
+    @Test
+    fun `a later unnamed title does not clobber the polled name`() {
+        val tracker = nameTracker(ChatSessionTracker.NameSource { "named" })
+        tracker.attach(session().apply { identity = SessionIdentity("sid", null) })
+        scheduler.tick()
+        assertEquals(TabTitle("named", "named"), shown.last())
+
+        tracker.onApplicationTitleChanged("devin: prism-project")
+        tracker.onApplicationTitleChanged("devin: prism-project")
+        assertEquals(TabTitle("named", "named"), shown.last()) // Still the polled name.
+    }
+
+    @Test
+    fun `a restored chat keeps its recorded name although the title carries none`() {
+        val restored = TabTitle("Recorded", "Recorded")
+        var stored: String? = "Renamed later"
+        val tracker = nameTracker(ChatSessionTracker.NameSource { stored }, initial = restored)
+        val session = session().apply { identity = SessionIdentity("sid", null) }
+        tracker.attach(session)
+        assertEquals("Recorded", session.name) // Seeded from the recorded name.
+
+        tracker.onApplicationTitleChanged("devin: prism-project")
+        assertEquals(restored, tracker.title) // The unnamed title does not put the placeholder back.
+
+        scheduler.tick() // The poll corrects it to the store's current name.
+        assertEquals(TabTitle("Renamed later", "Renamed later"), tracker.title)
+    }
+
+    @Test
+    fun `switching sessions drops the old name until the new one is polled`() {
+        val events = ArrayDeque<SessionIdentity>()
+        var stored: String? = "first"
+        val strategy = unnamedStrategy().apply {
+            this.events = IdentityEventSource { events.removeLastOrNull().also { events.clear() } }
+        }
+        val tracker = ChatSessionTracker(
+            strategy, "Chat #3", { shown += it }, { renamed += it.name }, scheduler,
+            nameSource = ChatSessionTracker.NameSource { stored },
+        )
+        tracker.attach(session().apply { identity = SessionIdentity("a", null) })
+        scheduler.tick() // Poll session "a".
+        assertEquals("first", shown.last().label)
+
+        events += SessionIdentity("b", null) // /new: the lock moves to an unnamed session.
+        tracker.pollEvents()
+        assertEquals("Chat #3", shown.last().label) // Placeholder until "b" is named.
+
+        stored = "second"
+        scheduler.tick() // Poll session "b".
+        assertEquals("second", shown.last().label)
+    }
+
+    @Test
+    fun `a null poll leaves the shown name alone, a failed listing does not blank it`() {
+        var stored: String? = "named"
+        val tracker = nameTracker(ChatSessionTracker.NameSource { stored })
+        tracker.attach(session().apply { identity = SessionIdentity("sid", null) })
+        scheduler.tick() // Poll: the store holds a name.
+        assertEquals("named", shown.last().label)
+
+        stored = null // The listing now fails, or the session is momentarily unlisted.
+        scheduler.tick() // Poll: no name reported.
+        assertEquals("named", shown.last().label) // Unchanged, not the placeholder.
+    }
 }
