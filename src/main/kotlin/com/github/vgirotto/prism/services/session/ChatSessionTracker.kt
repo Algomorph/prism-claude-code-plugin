@@ -129,7 +129,8 @@ class ChatSessionTracker(
      */
     fun pollEvents() = synchronized(pollLock) {
         val source = synchronized(lock) { events } ?: return
-        val latest = try { source.poll() } catch (_: Exception) { null } ?: return
+        val latest = try { source.poll() } catch (_: Exception) { null }
+        if (latest == null && !source.clearsWhenAbsent()) return
         synchronized(lock) {
             if (!disposed) setIdentity(latest)
         }

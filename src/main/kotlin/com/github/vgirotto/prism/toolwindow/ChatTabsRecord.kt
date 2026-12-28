@@ -1,6 +1,7 @@
 package com.github.vgirotto.prism.toolwindow
 
 import com.github.vgirotto.prism.model.AgentCli
+import com.github.vgirotto.prism.model.AgentCli.Companion.isValidSessionId
 import com.github.vgirotto.prism.model.AgentSession
 import com.github.vgirotto.prism.services.ResolvedCliCommand
 import com.github.vgirotto.prism.services.resumeArguments
@@ -167,7 +168,9 @@ class ChatTabsRecord : PersistentStateComponent<ChatTabsRecord.SavedChats> {
 
         /**
          * The conversation to reopen [entry] on: its identity, when [sessionsEnabled] and its
-         * transcript still [exists]; else null, for a new conversation.
+         * transcript still [exists]; else null, for a new conversation. Devin keeps its
+         * sessions in the CLI's own store — there is no transcript to check, so a known
+         * identity alone makes the conversation resumable.
          */
         internal fun resumeTarget(
             entry: ChatEntry,
@@ -175,8 +178,9 @@ class ChatTabsRecord : PersistentStateComponent<ChatTabsRecord.SavedChats> {
             exists: (String) -> Boolean = { File(it).isFile },
         ): SessionIdentity? {
             val identity = entry.identity ?: return null
-            val transcript = identity.transcriptPath ?: return null
-            return identity.takeIf { sessionsEnabled && exists(transcript) }
+            if (!sessionsEnabled) return null
+            val transcript = identity.transcriptPath ?: return identity.takeIf { entry.cli == AgentCli.DEVIN }
+            return identity.takeIf { exists(transcript) }
         }
 
         private fun saved(entries: List<ChatEntry>) = SavedChats().apply {
@@ -193,7 +197,7 @@ class ChatTabsRecord : PersistentStateComponent<ChatTabsRecord.SavedChats> {
         private fun entry(saved: SavedChat): ChatEntry? {
             val cli = AgentCli.entries.firstOrNull { it.name == saved.cli } ?: return null
             // A malformed ID is dropped with its transcript, so the chat reopens on a new conversation.
-            val identity = saved.sessionId?.takeIf(SessionIdentity::isValidId)?.let { SessionIdentity(it, saved.transcriptPath) }
+            val identity = saved.sessionId?.takeIf { cli.isValidSessionId(it) }?.let { SessionIdentity(it, saved.transcriptPath) }
             return ChatEntry(cli, saved.name, identity)
         }
     }

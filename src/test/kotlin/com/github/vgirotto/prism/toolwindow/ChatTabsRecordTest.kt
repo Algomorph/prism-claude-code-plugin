@@ -3,7 +3,9 @@ package com.github.vgirotto.prism.toolwindow
 import com.github.vgirotto.prism.model.AgentCli
 import com.github.vgirotto.prism.model.AgentSession
 import com.github.vgirotto.prism.services.ResolvedCliCommand
+import com.github.vgirotto.prism.services.ResumeArgumentsTest.Companion.MALFORMED_DEVIN_SESSION_IDS
 import com.github.vgirotto.prism.services.ResumeArgumentsTest.Companion.MALFORMED_SESSION_IDS
+import com.github.vgirotto.prism.services.ResumeArgumentsTest.Companion.VALID_DEVIN_SESSION_IDS
 import com.github.vgirotto.prism.services.ResumeArgumentsTest.Companion.VALID_SESSION_IDS
 import com.github.vgirotto.prism.services.session.SessionIdentity
 import com.intellij.openapi.util.Key
@@ -159,7 +161,11 @@ class ChatTabsRecordTest {
     fun `a malformed session ID is dropped on load, keeping the chat to start a new conversation`(@TempDir dir: File) {
         val transcript = File(dir, "t.jsonl").apply { writeText("{}") }.path
         for (cli in AgentCli.entries) {
-            for (bad in MALFORMED_SESSION_IDS) {
+            // Devin's ids are slugs, not UUIDs: most "malformed UUIDs" are valid slug
+            // segments, so it gets its own malformed list (uppercase, spaces, empty,
+            // option-lookalikes).
+            val malformed = if (cli == AgentCli.DEVIN) MALFORMED_DEVIN_SESSION_IDS else MALFORMED_SESSION_IDS
+            for (bad in malformed) {
                 val entries = recorded(cli, bad, transcript).entries()
 
                 assertEquals(listOf(ChatEntry(cli, "Recorded")), entries, "$cli '$bad'")
@@ -172,7 +178,8 @@ class ChatTabsRecordTest {
     fun `a UUIDv4 or UUIDv7 session ID survives load and resumes`(@TempDir dir: File) {
         val transcript = File(dir, "t.jsonl").apply { writeText("{}") }.path
         for (cli in AgentCli.entries) {
-            for (good in VALID_SESSION_IDS) {
+            val valid = if (cli == AgentCli.DEVIN) VALID_DEVIN_SESSION_IDS else VALID_SESSION_IDS
+            for (good in valid) {
                 val entry = recorded(cli, good, transcript).entries().single()
 
                 assertEquals(SessionIdentity(good, transcript), ChatTabsRecord.resumeTarget(entry, sessionsEnabled = true), "$cli '$good'")

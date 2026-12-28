@@ -10,9 +10,9 @@ import java.io.File
 /**
  * CLI-aware façade for reading agent conversation history.
  *
- * Delegates to a per-CLI [HistoryReader] (see [ClaudeHistoryReader] and
- * [CodexHistoryReader]). The no-argument convenience methods preserve
- * the pre-Codex behavior by defaulting to Claude history.
+ * Delegates to a per-CLI [HistoryReader] (see [ClaudeHistoryReader],
+ * [CodexHistoryReader] and [DevinHistoryReader]). The no-argument convenience
+ * methods preserve the pre-Codex behavior by defaulting to Claude history.
  */
 @Service(Service.Level.PROJECT)
 class ConversationHistoryService(private val project: Project) {
@@ -20,6 +20,7 @@ class ConversationHistoryService(private val project: Project) {
     fun reader(cli: AgentCli): HistoryReader = when (cli) {
         AgentCli.CLAUDE -> ClaudeHistoryReader(project.basePath)
         AgentCli.CODEX -> CodexHistoryReader(project.basePath)
+        AgentCli.DEVIN -> DevinHistoryReader(project.basePath)
     }
 
     fun listConversations(

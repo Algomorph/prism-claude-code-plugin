@@ -60,13 +60,26 @@ interface AgentSessionStrategy {
     fun fullName(identity: SessionIdentity, shown: String): String?
 }
 
-/** A stream of session switches, polled; [poll] returns the newest one since the last call. */
+/**
+ * A stream of session switches, polled; [poll] returns the newest one since the last call.
+ *
+ * Sources are incremental by default: a null [poll] means "nothing new", never "the
+ * identity is gone". A source whose poll reports current *state* instead declares
+ * [clearsWhenAbsent], and a null poll then clears the tab's identity — the only way a
+ * lost signal (a Devin session lock that vanished) retracts a known identity.
+ */
 fun interface IdentityEventSource {
     fun poll(): SessionIdentity?
+
+    /** True when [poll] reports absolute state: a null result means the identity is gone. */
+    fun clearsWhenAbsent(): Boolean = false
 }
 
 /** A tab's private working directory, `<IDE temp>/prism-sessions/<session id>/`. */
 class TabSessionFiles(val dir: Path) {
+
+    /** The tab's PTY process, set after it starts; identity channels that walk its tree need it. */
+    var process: Process? = null
 
     val claudeEvents: Path get() = dir.resolve(ClaudeSessionHook.EVENTS_FILE)
 
@@ -89,4 +102,5 @@ class TabSessionFiles(val dir: Path) {
 fun AgentCli.newSessionStrategy(): AgentSessionStrategy = when (this) {
     AgentCli.CLAUDE -> ClaudeSessionStrategy()
     AgentCli.CODEX -> CodexSessionStrategy()
+    AgentCli.DEVIN -> DevinSessionStrategy()
 }

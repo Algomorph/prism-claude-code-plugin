@@ -1,6 +1,7 @@
 package com.github.vgirotto.prism.services
 
 import com.github.vgirotto.prism.model.AgentCli
+import com.github.vgirotto.prism.model.AgentCli.Companion.isValidSessionId
 import com.github.vgirotto.prism.model.AgentSession
 import com.github.vgirotto.prism.model.AgentSession.SessionState
 import com.github.vgirotto.prism.model.InteractionDiff
@@ -175,6 +176,7 @@ class AgentProcessManager(private val project: Project) : Disposable {
 
         session.process = process
         session.connector = connector
+        tabFiles.process = process
         sessions[session.id] = session
 
         // Set as active if first session
@@ -660,19 +662,40 @@ private val CODEX_CONVERSATION_SUBCOMMANDS = setOf("resume", "fork")
 internal fun codexSelectsConversation(arguments: List<String>): Boolean =
     arguments.any { it in CODEX_CONVERSATION_SUBCOMMANDS }
 
+/** Devin flags (in the option portion before `--`) that already pick the conversation. */
+private val DEVIN_CONVERSATION_ARGS = setOf("--resume", "-r", "--continue", "-c")
+
+/**
+ * True when the configured Devin [arguments] already pick the conversation. Only the
+ * option portion before a `--` prompt delimiter is scanned: whatever follows `--` is
+ * prompt text, not flags.
+ */
+internal fun devinSelectsConversation(arguments: List<String>): Boolean =
+    arguments.takeWhile { it != "--" }.any { it in DEVIN_CONVERSATION_ARGS || it.startsWith("--resume=") || it.startsWith("--continue=") }
+
 /**
  * The configured [arguments] with what launches [cli] on [resume]'s conversation: Claude's
- * `--resume <id>`, or Codex's `resume <id>` subcommand ahead of them, so a configured prompt stays
- * Codex's prompt. Null when there is nothing to resume, when its ID is not a session ID, or when
+ * `--resume <id>`, Codex's `resume <id>` subcommand ahead of them so a configured prompt stays
+ * Codex's prompt, or Devin's `--resume <id>` inserted before a `--` prompt delimiter. Null when
+ * there is nothing to resume, when its ID is not a session ID, or when
  * [arguments] already pick the conversation, which then takes precedence.
  */
 internal fun resumeArguments(cli: AgentCli, arguments: List<String>, resume: SessionIdentity?): List<String>? {
-    if (resume == null || !SessionIdentity.isValidId(resume.sessionId)) return null
+    if (resume == null || !cli.isValidSessionId(resume.sessionId)) return null
     return when (cli) {
         AgentCli.CLAUDE ->
             if (selectsConversation(arguments)) null else arguments + listOf("--resume", resume.sessionId)
         AgentCli.CODEX ->
             if (codexSelectsConversation(arguments)) null else listOf("resume", resume.sessionId) + arguments
+        // Devin's grammar is `devin [flags] [path]... [-- <prompt>...]`: the flag goes
+        // before a `--` prompt delimiter, or appended when there is none.
+        AgentCli.DEVIN ->
+            if (devinSelectsConversation(arguments)) null
+            else {
+                val before = arguments.takeWhile { it != "--" }
+                val after = arguments.drop(before.size)
+                before + listOf("--resume", resume.sessionId) + after
+            }
     }
 }
 

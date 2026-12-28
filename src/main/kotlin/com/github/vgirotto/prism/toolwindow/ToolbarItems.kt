@@ -49,11 +49,32 @@ private val CODEX_ITEMS: Set<ToolbarItem> = setOf(
     ToolbarItem.SETTINGS,
 )
 
+private val DEVIN_ITEMS: Set<ToolbarItem> = setOf(
+    // Devin exposes /resume with the same "pick a saved conversation" semantics
+    // as Claude and Codex, so the button maps to the identical command.
+    ToolbarItem.RESUME,
+    // /compact behaves the same on Devin, so the shared CompactAction command
+    // works unchanged.
+    ToolbarItem.COMPACT,
+    // Devin starts a new chat with /new, not /clear, so the shared ClearAction
+    // sends "/new" for Devin sessions instead of "/clear".
+    ToolbarItem.CLEAR,
+    // Devin's /model opens its own interactive picker; the Model button drives
+    // that picker by sending the command rather than a "/model <name>" argument.
+    ToolbarItem.MODEL,
+    // Devin has no independent effort control (no EFFORT item), and no /cost —
+    // the Cost button sends /usage, which reports account token usage.
+    ToolbarItem.COST,
+    ToolbarItem.TEMPLATES,
+    ToolbarItem.SETTINGS,
+)
+
 /** Returns the ordered list of toolbar items relevant to [cli]. */
 fun toolbarItemsFor(cli: AgentCli): List<ToolbarItem> {
     val allowed = when (cli) {
         AgentCli.CLAUDE -> CLAUDE_ITEMS
         AgentCli.CODEX -> CODEX_ITEMS
+        AgentCli.DEVIN -> DEVIN_ITEMS
     }
     return ToolbarItem.values().filter { it in allowed }
 }

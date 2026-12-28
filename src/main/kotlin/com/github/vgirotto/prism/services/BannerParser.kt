@@ -17,6 +17,7 @@ interface BannerParser {
         fun forCli(cli: AgentCli): BannerParser = when (cli) {
             AgentCli.CLAUDE -> ClaudeBannerParser
             AgentCli.CODEX -> CodexBannerParser
+            AgentCli.DEVIN -> DevinBannerParser
         }
 
         // Escape sequences are written as textual \u escapes rather than literal
@@ -84,4 +85,15 @@ object CodexBannerParser : BannerParser {
     // Rendered with or without a trailing ellipsis depending on the version.
     private fun MatchResult.isPlaceholder(): Boolean =
         groupValues[1].trimEnd('.').equals(PLACEHOLDER_MODEL, ignoreCase = true)
+}
+
+/**
+ * Devin's startup banner exposes no reliable model or effort source, so there is
+ * nothing to wait for: this parser reports "nothing found" immediately. It must
+ * return an empty pair rather than null — null means "the buffer hasn't received
+ * enough yet" to the caller (see [BannerParser.parse]), which would keep the
+ * startup buffer open forever instead of closing it with empty metadata.
+ */
+object DevinBannerParser : BannerParser {
+    override fun parse(banner: String): Pair<String, String>? = "" to ""
 }

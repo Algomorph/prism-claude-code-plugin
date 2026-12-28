@@ -85,5 +85,25 @@ class ResumeArgumentsTest {
             "019abc12-3def-7a45-8b67-89abcdef0123",
             "019ABC12-3DEF-7A45-8B67-89ABCDEF0123",
         )
+
+        /** Devin ids are lowercase dash-separated slugs (e.g. "luxurious-blizzard"), not UUIDs. */
+        val MALFORMED_DEVIN_SESSION_IDS = listOf(
+            "--dangerously-bypass-approvals-and-sandbox",
+            "",
+            "   ",
+            "Luxurious-Blizzard",
+            "luxurious--blizzard",
+            "luxurious_blizzard",
+            " luxurious-blizzard",
+            "luxurious-blizzard ",
+            "luxurious-blizzard --yolo",
+            "a".repeat(65),
+        )
+
+        val VALID_DEVIN_SESSION_IDS = listOf(
+            "luxurious-blizzard",
+            "abc123",
+            "a-b-c-1",
+        )
     }
 }

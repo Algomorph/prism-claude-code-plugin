@@ -13,7 +13,7 @@ class AgentCliTest {
     @Test
     fun `enum has CLAUDE and CODEX values`() {
         val names = AgentCli.values().map { it.name }.toSet()
-        assertEquals(setOf("CLAUDE", "CODEX"), names)
+        assertEquals(setOf("CLAUDE", "CODEX", "DEVIN"), names)
     }
 
     @Test

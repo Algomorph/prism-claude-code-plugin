@@ -1,0 +1,5 @@
+<!-- Devin session marker. A generic diamond glyph in the Prism palette; not the
+     Cognition or Devin wordmark or logo (see the trademark note in plugin.xml). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 40 40">
+  <polygon points="20,4 36,20 20,36 4,20" fill="none" stroke="#8B5CF6" stroke-width="3.4" stroke-linejoin="round"/>
+</svg>

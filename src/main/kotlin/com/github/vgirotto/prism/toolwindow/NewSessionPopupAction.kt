@@ -6,6 +6,7 @@ import com.github.vgirotto.prism.model.AgentCli
 import com.github.vgirotto.prism.services.AgentSettingsState
 import com.github.vgirotto.prism.services.ClaudeValidationService
 import com.github.vgirotto.prism.services.CodexValidationService
+import com.github.vgirotto.prism.services.DevinValidationService
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -25,10 +26,10 @@ import javax.swing.Icon
 /**
  * "+ New Session" entry point on the tool-window title bar.
  *
- * If both supported agent CLIs are installed, clicking opens a small
+ * If more than one supported agent CLI is installed, clicking opens a small
  * popup so the user can pick one. If exactly one is installed, that CLI is
- * launched directly — a Codex-only (or Claude-only) user should not hit a
- * "not found" error for the other agent just because it is the configured
+ * launched directly — a user with only one agent installed should not hit a
+ * "not found" error for another agent just because it is the configured
  * [AgentSettingsState.defaultCli]. If none is installed, the default CLI is
  * used so its own installation/configuration error surfaces.
  */
@@ -145,6 +146,7 @@ internal object AgentCliAvailability {
         val list = mutableListOf<AgentCli>()
         if (ClaudeValidationService.getInstance().isClaudeAvailable(settings.claudePath)) list.add(AgentCli.CLAUDE)
         if (CodexValidationService.getInstance().isCodexAvailable(settings.codexPath)) list.add(AgentCli.CODEX)
+        if (DevinValidationService.getInstance().isDevinAvailable(settings.devinPath)) list.add(AgentCli.DEVIN)
         cached = list
         cachedAtNanos = now
         return cached
@@ -155,4 +157,5 @@ internal object AgentCliAvailability {
 internal fun AgentCli.displayName(): String = when (this) {
     AgentCli.CLAUDE -> "Claude Code"
     AgentCli.CODEX -> "Codex"
+    AgentCli.DEVIN -> "Devin"
 }

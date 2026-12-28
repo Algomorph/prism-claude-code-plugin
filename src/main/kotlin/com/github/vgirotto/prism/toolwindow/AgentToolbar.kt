@@ -249,6 +249,12 @@ private class ModelAction(private val project: Project, private val binding: Ses
     PrismBundle.message("toolbar.model"), PrismBundle.message("toolbar.model.desc"), AllIcons.Nodes.Models
 ), DumbAware {
     override fun actionPerformed(e: AnActionEvent) {
+        if (activeAgentCli(binding) == AgentCli.DEVIN) {
+            // Devin's /model opens its own interactive picker (verified drivable),
+            // so the button sends the bare command instead of a fixed model name.
+            sendIfAccepted(binding) { sendText("/model\r") }
+            return
+        }
         if (activeAgentCli(binding) == AgentCli.CODEX) {
             // No safe fixed digit->model mapping (see CodexModelPicker): open the
             // native picker so the user selects from the account's live model list.
@@ -362,6 +368,11 @@ private class CostAction(private val project: Project, private val binding: Sess
     PrismBundle.message("toolbar.cost"), PrismBundle.message("toolbar.cost.desc"), AllIcons.Actions.Profile
 ), DumbAware {
     override fun actionPerformed(e: AnActionEvent) {
+        if (activeAgentCli(binding) == AgentCli.DEVIN) {
+            // Devin has no /cost; its /usage command reports token usage.
+            sendIfAccepted(binding) { sendText("/usage\r") }
+            return
+        }
         if (activeAgentCli(binding) == AgentCli.CODEX) {
             val component = e.inputEvent?.component as? JComponent ?: return
             showCodexUsageMenu(component)
@@ -436,7 +447,12 @@ private class ClearAction(private val project: Project, private val binding: Ses
             AllIcons.Actions.GC
         )
         if (result == Messages.OK) {
-            sendIfAccepted(binding) { sendText("/clear\r") }
+            if (activeAgentCli(binding) == AgentCli.DEVIN) {
+                // Devin starts a new chat with /new; it has no /clear command.
+                sendIfAccepted(binding) { sendText("/new\r") }
+            } else {
+                sendIfAccepted(binding) { sendText("/clear\r") }
+            }
         }
     }
     override fun update(e: AnActionEvent) = e.gateToolbarItem(binding, ToolbarItem.CLEAR)

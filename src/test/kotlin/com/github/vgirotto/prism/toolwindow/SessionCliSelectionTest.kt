@@ -39,7 +39,7 @@ class SessionCliSelectionTest {
         for (preferred in AgentCli.values()) {
             val attempts = mutableListOf<AgentCli>()
             assertEquals(preferred to null, resolveSessionCli(null, preferred) { attempts += it; null })
-            assertEquals(2, attempts.size)
+            assertEquals(AgentCli.values().size, attempts.size)
             assertEquals(preferred, attempts.first())
         }
     }

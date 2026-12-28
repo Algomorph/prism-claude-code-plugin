@@ -8,6 +8,7 @@ import com.github.vgirotto.prism.services.AgentSettingsState
 import com.github.vgirotto.prism.services.ChatName
 import com.github.vgirotto.prism.services.ClaudeValidationService
 import com.github.vgirotto.prism.services.CodexValidationService
+import com.github.vgirotto.prism.services.DevinValidationService
 import com.github.vgirotto.prism.services.FileSnapshotService
 import com.github.vgirotto.prism.services.ResolvedCliCommand
 import com.github.vgirotto.prism.services.session.ChatSessionTracker
@@ -304,6 +305,7 @@ class AgentToolWindowFactory : ToolWindowFactory, DumbAware {
     private fun resolveCliCommand(cli: AgentCli, settings: AgentSettingsState): ResolvedCliCommand? = when (cli) {
         AgentCli.CLAUDE -> ClaudeValidationService.getInstance().getClaudeCommand(settings.claudePath)
         AgentCli.CODEX -> CodexValidationService.getInstance().getCodexCommand(settings.codexPath)
+        AgentCli.DEVIN -> DevinValidationService.getInstance().getDevinCommand(settings.devinPath)
     }
 
     /**
@@ -761,6 +763,12 @@ class AgentToolWindowFactory : ToolWindowFactory, DumbAware {
                 installCmd = "npm install -g @openai/codex",
                 notificationTitle = "Codex",
                 message = CodexValidationService.getInstance().getCodexNotFoundMessage(),
+            )
+            AgentCli.DEVIN -> CliNotFoundCopy(
+                heading = "Devin not found",
+                installCmd = "curl -fsSL https://cli.devin.ai/install.sh | bash",
+                notificationTitle = "Devin",
+                message = DevinValidationService.getInstance().getDevinNotFoundMessage(),
             )
         }
 

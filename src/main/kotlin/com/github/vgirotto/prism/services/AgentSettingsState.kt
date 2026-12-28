@@ -17,6 +17,7 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
     data class State(
         var claudePath: String = "claude",
         var codexPath: String = "codex",
+        var devinPath: String = "devin",
         var defaultCli: AgentCli = AgentCli.DEFAULT,
         var autoStartOnOpen: Boolean = true,
         var shellPath: String = System.getenv("SHELL") ?: "/bin/zsh",
@@ -45,6 +46,10 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
         get() = state.codexPath
         set(value) { state.codexPath = value }
 
+    var devinPath: String
+        get() = state.devinPath
+        set(value) { state.devinPath = value }
+
     var defaultCli: AgentCli
         get() = state.defaultCli
         set(value) { state.defaultCli = value }
@@ -52,6 +57,7 @@ class AgentSettingsState : PersistentStateComponent<AgentSettingsState.State> {
     fun cliPath(cli: AgentCli): String = when (cli) {
         AgentCli.CLAUDE -> claudePath
         AgentCli.CODEX -> codexPath
+        AgentCli.DEVIN -> devinPath
     }
 
     var autoStartOnOpen: Boolean

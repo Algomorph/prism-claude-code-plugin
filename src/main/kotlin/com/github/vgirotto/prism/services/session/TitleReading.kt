@@ -38,7 +38,7 @@ data class SessionIdentity(val sessionId: String, val transcriptPath: String?) {
     companion object {
         private val SESSION_ID = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
-        /** Whether [id] has the UUID form both agents give their conversations, so it can never pass as an option. */
+        /** Whether [id] has the UUID form Claude and Codex give their conversations, so it can never pass as an option. */
         fun isValidId(id: String): Boolean = SESSION_ID.matches(id)
     }
 }

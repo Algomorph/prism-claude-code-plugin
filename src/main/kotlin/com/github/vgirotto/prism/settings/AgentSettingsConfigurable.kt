@@ -57,6 +57,7 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                 val labels = mapOf(
                     AgentCli.CLAUDE to "Claude Code",
                     AgentCli.CODEX to "Codex",
+                    AgentCli.DEVIN to "Devin",
                 )
                 // bindItem lets the framework track modifications, so Apply/Cancel
                 // behave per the IntelliJ settings contract instead of the combo
@@ -89,6 +90,15 @@ class AgentSettingsConfigurable : BoundConfigurable(PrismBundle.message("setting
                     .bindText(settings::codexPath)
                     .columns(COLUMNS_LARGE)
                     .comment(PrismBundle.message("settings.codex.path.comment"))
+            }
+        }
+
+        group(PrismBundle.message("settings.group.devin")) {
+            row(PrismBundle.message("settings.devin.path")) {
+                textField()
+                    .bindText(settings::devinPath)
+                    .columns(COLUMNS_LARGE)
+                    .comment(PrismBundle.message("settings.devin.path.comment"))
             }
         }
 
