@@ -70,11 +70,25 @@ class AgentTtyConnector(
     }
 
     override fun write(string: String) {
+        if (isOscColorQueryReply(string)) return
         if (string.contains('\r') || string.contains('\n')) {
             onUserInput?.invoke()
         }
         queued { writeDirect(string) }
     }
+
+    /**
+     * JediTerm automatically answers the OSC 10/11 foreground/background color queries
+     * (`ESC]10;?` / `ESC]11;?`) agents emit at startup with `ESC]10;rgb:rr/gg/bb` + BEL.
+     * Devin does not consume that reply as a color response: the payload lands in its input
+     * line and the trailing BEL (Ctrl+G) then fires `open_external_editor`, dropping the
+     * session into vim over an empty tempfile. An unanswered color query degrades gracefully
+     * — Devin simply skips theme auto-detection and paints its TUI — so the reply is dropped
+     * here rather than allowed to reach the agent's stdin. Only JediTerm's own replies match
+     * this prefix; typed input and Prism's forwarded sequences never start with `ESC]10;`.
+     */
+    private fun isOscColorQueryReply(s: String): Boolean =
+        s.startsWith("\u001B]10;") || s.startsWith("\u001B]11;")
 
     /**
      * Hands [write] to the session's PTY write queue when there is one, so a typed
