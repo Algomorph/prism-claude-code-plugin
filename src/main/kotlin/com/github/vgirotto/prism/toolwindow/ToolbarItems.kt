@@ -56,8 +56,8 @@ private val DEVIN_ITEMS: Set<ToolbarItem> = setOf(
     // /compact behaves the same on Devin, so the shared CompactAction command
     // works unchanged.
     ToolbarItem.COMPACT,
-    // Devin starts a new chat with /new, not /clear, so the shared ClearAction
-    // sends "/new" for Devin sessions instead of "/clear".
+    // Devin clears the conversation with /clear — the same command Claude and
+    // Codex use — which keeps the session (and its name) rather than /new's fresh one.
     ToolbarItem.CLEAR,
     // Devin's /model opens its own interactive picker; the Model button drives
     // that picker by sending the command rather than a "/model <name>" argument.

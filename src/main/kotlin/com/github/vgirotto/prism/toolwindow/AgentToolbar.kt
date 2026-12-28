@@ -447,12 +447,9 @@ private class ClearAction(private val project: Project, private val binding: Ses
             AllIcons.Actions.GC
         )
         if (result == Messages.OK) {
-            if (activeAgentCli(binding) == AgentCli.DEVIN) {
-                // Devin starts a new chat with /new; it has no /clear command.
-                sendIfAccepted(binding) { sendText("/new\r") }
-            } else {
-                sendIfAccepted(binding) { sendText("/clear\r") }
-            }
+            // Claude, Codex and Devin all clear the conversation with /clear; for
+            // Devin it keeps the session (and its name) instead of starting /new.
+            sendIfAccepted(binding) { sendText("/clear\r") }
         }
     }
     override fun update(e: AnActionEvent) = e.gateToolbarItem(binding, ToolbarItem.CLEAR)
