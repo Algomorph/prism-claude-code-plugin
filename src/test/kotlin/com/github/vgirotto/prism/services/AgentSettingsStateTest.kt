@@ -122,8 +122,10 @@ class AgentSettingsStateTest {
         val settings = AgentSettingsState()
         settings.claudePath = "/opt/claude"
         settings.codexPath = "/opt/codex"
+        settings.devinPath = "/opt/devin"
         assertEquals("/opt/claude", settings.cliPath(AgentCli.CLAUDE))
         assertEquals("/opt/codex", settings.cliPath(AgentCli.CODEX))
+        assertEquals("/opt/devin", settings.cliPath(AgentCli.DEVIN))
     }
 
     @Test
