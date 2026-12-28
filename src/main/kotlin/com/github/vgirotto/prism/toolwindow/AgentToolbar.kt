@@ -44,9 +44,10 @@ internal fun acceptsToolbarInput(session: AgentSession?): Boolean = session?.seq
  * purpose — a button that greys out reads as "busy", one that vanishes reads as broken.
  */
 private fun AnActionEvent.gateToolbarItem(binding: SessionUiBinding, item: ToolbarItem) {
-    // Every current toolbar item supports both CLIs. Keep the item parameter in
-    // the gate so adding a CLI-specific item remains an explicit call-site choice.
-    val visible = item in ToolbarItem.values()
+    // Visibility follows the active CLI's toolbar set — Devin, for one, has no
+    // Effort button because its /model picker also sets effort. Enablement
+    // additionally drops while a staged keystroke sequence is still going out.
+    val visible = isToolbarItemAvailable(activeAgentCli(binding), item)
     presentation.isVisible = visible
     presentation.isEnabled = visible && acceptsToolbarInput(binding.session)
 }
@@ -292,7 +293,15 @@ private class ModelAction(private val project: Project, private val binding: Ses
         popup.component.show(component, 0, component.height)
     }
 
-    override fun update(e: AnActionEvent) = e.gateToolbarItem(binding, ToolbarItem.MODEL)
+    override fun update(e: AnActionEvent) {
+        e.gateToolbarItem(binding, ToolbarItem.MODEL)
+        // Devin chooses effort inside its /model picker and has no Effort button,
+        // so this button's tooltip covers both model and effort.
+        e.presentation.description = if (activeAgentCli(binding) == AgentCli.DEVIN)
+            PrismBundle.message("toolbar.model.devin.desc")
+        else
+            PrismBundle.message("toolbar.model.desc")
+    }
     override fun getActionUpdateThread() = ActionUpdateThread.BGT
 }
 
