@@ -58,6 +58,28 @@ class ToolbarItemsTest {
     }
 
     @Test
+    fun `Devin exposes every item but Effort, in enum order`() {
+        assertEquals(
+            listOf(
+                ToolbarItem.RESUME,
+                ToolbarItem.COMPACT,
+                ToolbarItem.CLEAR,
+                ToolbarItem.MODEL,
+                ToolbarItem.COST,
+                ToolbarItem.TEMPLATES,
+                ToolbarItem.SETTINGS,
+            ),
+            toolbarItemsFor(AgentCli.DEVIN),
+        )
+    }
+
+    @Test
+    fun `Devin exposes Model but not Effort`() {
+        assertTrue(ToolbarItem.MODEL in toolbarItemsFor(AgentCli.DEVIN))
+        assertFalse(ToolbarItem.EFFORT in toolbarItemsFor(AgentCli.DEVIN))
+    }
+
+    @Test
     fun `isToolbarItemAvailable agrees with toolbarItemsFor`() {
         for (cli in AgentCli.values()) {
             val expected = toolbarItemsFor(cli).toSet()

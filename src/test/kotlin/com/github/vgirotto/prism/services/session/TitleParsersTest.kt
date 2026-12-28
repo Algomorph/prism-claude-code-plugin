@@ -157,6 +157,37 @@ class TitleParsersTest {
         }
     }
 
+    @Nested
+    inner class Devin {
+
+        private val strategy = DevinSessionStrategy()
+
+        private fun parse(title: String) = strategy.parseTitle(title)
+
+        @Test
+        fun `the CLI's own title frame reads as unnamed with no id hint`() {
+            assertEquals(Unnamed(null), parse("devin: my-project"))
+            assertEquals(Unnamed(null), parse("devin: Add a button"))
+            assertEquals(Unnamed(null), parse("  devin: my-project  "))
+        }
+
+        @Test
+        fun `shell, other-agent and near-miss titles produce no reading`() {
+            assertNull(parse("greg@Sage: ~/Garage/prism"))
+            assertNull(parse("✳ Claude Code"))
+            assertNull(parse("devin:my-project")) // No space after the colon.
+            assertNull(parse("Devin: my-project")) // The prefix is lowercase.
+            assertNull(parse("devin:"))
+            assertNull(parse(""))
+        }
+
+        @Test
+        fun `Devin reports and follows every session switch`() {
+            assertTrue(strategy.reportsSwitches())
+            assertTrue(strategy.followsSwitches())
+        }
+    }
+
     @Test
     fun `id hints match whole ids exactly and prefixes by prefix`() {
         val id = "01a0edbb-4501-7591-82b7-36c4c0a1b2c3"

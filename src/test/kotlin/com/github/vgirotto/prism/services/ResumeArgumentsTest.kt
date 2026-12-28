@@ -11,11 +11,13 @@ class ResumeArgumentsTest {
 
     private val conversation = SessionIdentity("0b7c9a3e-0000-4000-8000-000000000000", "/t.jsonl")
     private val id = conversation.sessionId
+    private val devin = SessionIdentity("luxurious-blizzard", null)
 
     @Test
     fun `nothing to resume adds nothing`() {
         assertNull(resumeArguments(AgentCli.CLAUDE, listOf("--model", "opus"), null))
         assertNull(resumeArguments(AgentCli.CODEX, listOf("--model", "o3"), null))
+        assertNull(resumeArguments(AgentCli.DEVIN, emptyList(), null))
     }
 
     @Test
@@ -45,6 +47,57 @@ class ResumeArgumentsTest {
     fun `configured Codex subcommands that pick a conversation take precedence`() {
         assertNull(resumeArguments(AgentCli.CODEX, listOf("resume", "--last"), conversation))
         assertNull(resumeArguments(AgentCli.CODEX, listOf("fork", "x"), conversation))
+    }
+
+    @Test
+    fun `Devin resumes with the flag before a literal prompt separator`() {
+        assertEquals(
+            listOf("--resume", "luxurious-blizzard"),
+            resumeArguments(AgentCli.DEVIN, emptyList(), devin),
+        )
+        assertEquals(
+            listOf("--resume", "luxurious-blizzard", "--", "fix", "the", "build"),
+            resumeArguments(AgentCli.DEVIN, listOf("--", "fix", "the", "build"), devin),
+        )
+    }
+
+    @Test
+    fun `a resume flag after the separator is prompt text and does not suppress insertion`() {
+        assertEquals(
+            listOf("--resume", "luxurious-blizzard", "--", "use", "--resume", "freely"),
+            resumeArguments(AgentCli.DEVIN, listOf("--", "use", "--resume", "freely"), devin),
+        )
+    }
+
+    @Test
+    fun `configured Devin arguments that pick a conversation take precedence`() {
+        for (configured in listOf(
+            listOf("-r"),
+            listOf("--resume", "x"),
+            listOf("-c"),
+            listOf("--continue"),
+            listOf("--resume=x"),
+            listOf("--continue=x"),
+        )) {
+            assertNull(resumeArguments(AgentCli.DEVIN, configured, devin), configured.toString())
+        }
+    }
+
+    @Test
+    fun `a malformed Devin id resumes nothing`() {
+        for (bad in MALFORMED_DEVIN_SESSION_IDS) {
+            assertNull(resumeArguments(AgentCli.DEVIN, emptyList(), SessionIdentity(bad, null)), bad)
+        }
+    }
+
+    @Test
+    fun `valid Devin slugs resume`() {
+        for (good in VALID_DEVIN_SESSION_IDS) {
+            assertEquals(
+                listOf("--resume", good),
+                resumeArguments(AgentCli.DEVIN, emptyList(), SessionIdentity(good, null)),
+            )
+        }
     }
 
     @Test

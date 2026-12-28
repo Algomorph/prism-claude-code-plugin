@@ -3,6 +3,7 @@ package com.github.vgirotto.prism.toolwindow
 import com.github.vgirotto.prism.model.AgentCli
 import com.github.vgirotto.prism.model.AgentCli.Companion.isValidSessionId
 import com.github.vgirotto.prism.model.AgentSession
+import com.github.vgirotto.prism.services.DevinSessionCatalog
 import com.github.vgirotto.prism.services.ResolvedCliCommand
 import com.github.vgirotto.prism.services.resumeArguments
 import com.github.vgirotto.prism.services.session.SessionIdentity
@@ -169,17 +170,25 @@ class ChatTabsRecord : PersistentStateComponent<ChatTabsRecord.SavedChats> {
         /**
          * The conversation to reopen [entry] on: its identity, when [sessionsEnabled] and its
          * transcript still [exists]; else null, for a new conversation. Devin keeps its
-         * sessions in the CLI's own store — there is no transcript to check, so a known
-         * identity alone makes the conversation resumable.
+         * sessions in the CLI's own store — there is no transcript to check — so its probe
+         * is [devinListed]: `devin list` in the project directory still naming the session.
          */
         internal fun resumeTarget(
             entry: ChatEntry,
             sessionsEnabled: Boolean,
             exists: (String) -> Boolean = { File(it).isFile },
+            devinListed: (String) -> Boolean = { DevinSessionCatalog(null).contains(it) },
         ): SessionIdentity? {
             val identity = entry.identity ?: return null
             if (!sessionsEnabled) return null
-            val transcript = identity.transcriptPath ?: return identity.takeIf { entry.cli == AgentCli.DEVIN }
+            if (entry.cli == AgentCli.DEVIN) {
+                val probe = { id: SessionIdentity ->
+                    devinListed(id.sessionId) &&
+                        (id.transcriptPath == null || exists(id.transcriptPath))
+                }
+                return identity.takeIf(probe)
+            }
+            val transcript = identity.transcriptPath ?: return null
             return identity.takeIf { exists(transcript) }
         }
 

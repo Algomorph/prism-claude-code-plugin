@@ -1,5 +1,6 @@
 package com.github.vgirotto.prism.model
 
+import com.github.vgirotto.prism.model.AgentCli.Companion.isValidSessionId
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -33,5 +34,19 @@ class AgentCliTest {
     fun `AgentSession accepts explicit cli`() {
         val codex = AgentSession(cli = AgentCli.CODEX)
         assertEquals(AgentCli.CODEX, codex.cli)
+    }
+
+    @Test
+    fun `Devin accepts lowercase dash-separated slugs up to 64 characters`() {
+        for (good in listOf("luxurious-blizzard", "abc123", "a", "a-b-c-1", "a".repeat(64))) {
+            assertTrue(AgentCli.DEVIN.isValidSessionId(good), good)
+        }
+    }
+
+    @Test
+    fun `Devin rejects ids that are not slugs`() {
+        for (bad in listOf("Luxurious-Blizzard", "--flag", "", "a_b", "a".repeat(65), " leading", "trailing ", "a--b")) {
+            assertFalse(AgentCli.DEVIN.isValidSessionId(bad), bad)
+        }
     }
 }

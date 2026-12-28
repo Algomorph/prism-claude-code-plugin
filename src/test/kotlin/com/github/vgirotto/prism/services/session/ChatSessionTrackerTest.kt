@@ -216,6 +216,34 @@ class ChatSessionTrackerTest {
         assertEquals("resumed", session.identity?.sessionId)
     }
 
+    @Test
+    fun `a null poll clears the identity only for a source that clears when absent`() {
+        val known = SessionIdentity("known", "/p/known.jsonl")
+
+        // The default source reports increments: a null poll means "nothing new".
+        val keeping = FakeStrategy(ClaudeTitleParser::parse).apply {
+            events = IdentityEventSource { null }
+        }
+        val keptSession = session().apply { identity = known }
+        val keepingTracker = tracker(keeping)
+        keepingTracker.attach(keptSession)
+        keepingTracker.pollEvents()
+        assertEquals(known, keptSession.identity)
+
+        // Devin's locks report absolute state: a null poll means the identity is gone.
+        val clearing = FakeStrategy(ClaudeTitleParser::parse).apply {
+            events = object : IdentityEventSource {
+                override fun poll(): SessionIdentity? = null
+                override fun clearsWhenAbsent(): Boolean = true
+            }
+        }
+        val clearedSession = session().apply { identity = known }
+        val clearingTracker = tracker(clearing)
+        clearingTracker.attach(clearedSession)
+        clearingTracker.pollEvents()
+        assertNull(clearedSession.identity)
+    }
+
     // ── Codex ──
 
     private val idA = "01a0edbb-4501-7591-82b7-36c4c0a1b2c3"

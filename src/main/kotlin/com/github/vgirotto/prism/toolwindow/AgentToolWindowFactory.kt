@@ -8,6 +8,7 @@ import com.github.vgirotto.prism.services.AgentSettingsState
 import com.github.vgirotto.prism.services.ChatName
 import com.github.vgirotto.prism.services.ClaudeValidationService
 import com.github.vgirotto.prism.services.CodexValidationService
+import com.github.vgirotto.prism.services.DevinSessionCatalog
 import com.github.vgirotto.prism.services.DevinValidationService
 import com.github.vgirotto.prism.services.FileSnapshotService
 import com.github.vgirotto.prism.services.ResolvedCliCommand
@@ -326,7 +327,11 @@ class AgentToolWindowFactory : ToolWindowFactory, DumbAware {
             val restore = try {
                 val commands = plan.map { it.cli }.distinct().associateWith { resolveCliCommand(it, settings) }
                 val sessionsEnabled = settings.effectivePersistChatSessions
-                restoreSteps(plan, commands) { ChatTabsRecord.resumeTarget(it, sessionsEnabled) }
+                // One catalog (and so one `devin list` process) for the whole restore batch.
+                val devinCatalog = DevinSessionCatalog(project.basePath)
+                restoreSteps(plan, commands) {
+                    ChatTabsRecord.resumeTarget(it, sessionsEnabled) { id -> devinCatalog.contains(id) }
+                }
             } catch (e: Exception) {
                 log.warn("Could not prepare the recorded chats", e)
                 null

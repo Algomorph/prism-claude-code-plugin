@@ -35,7 +35,7 @@ class DevinSessionStrategy(
     override fun followsSwitches(): Boolean = true
 
     override fun identityEvents(tab: TabSessionFiles): IdentityEventSource =
-        DevinLockIdentitySource({ tab.process }, locksDir)
+        DevinLockIdentitySource({ descendantsOf(tab.process) }, locksDir)
 
     /** Devin titles carry no id hint; [IdHint] is never produced for this agent. */
     override fun resolveIdentity(hint: IdHint): SessionIdentity? = null
@@ -62,16 +62,14 @@ class DevinSessionStrategy(
  * yet, or it ended), so [clearsWhenAbsent] is true and a null [poll] clears identity.
  */
 class DevinLockIdentitySource(
-    private val process: () -> Process?,
+    private val descendants: () -> Set<Long>,
     private val locksDir: Path,
 ) : IdentityEventSource {
 
     override fun clearsWhenAbsent(): Boolean = true
 
     override fun poll(): SessionIdentity? {
-        val handle = process()?.toHandle() ?: return null
-        val descendants = HashSet<Long>()
-        handle.descendants().forEach { descendants.add(it.pid()) }
+        val descendants = descendants()
         if (descendants.isEmpty()) return null
 
         val locks = try {
@@ -92,4 +90,11 @@ class DevinLockIdentitySource(
         private val log = Logger.getInstance(DevinLockIdentitySource::class.java)
         private const val LOCK_SUFFIX = ".lock"
     }
+}
+
+/** Live descendant PIDs of [process] (its whole tree below the PTY shell); empty when none. */
+private fun descendantsOf(process: Process?): Set<Long> {
+    val pids = HashSet<Long>()
+    process?.toHandle()?.descendants()?.forEach { pids.add(it.pid()) }
+    return pids
 }

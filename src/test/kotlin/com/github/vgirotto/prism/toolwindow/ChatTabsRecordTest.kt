@@ -158,6 +158,21 @@ class ChatTabsRecordTest {
     }
 
     @Test
+    fun `a Devin chat resumes on its identity alone, with no transcript to check`() {
+        // Devin keeps its sessions in the CLI's own store: no transcript path to
+        // probe, but the session must still appear in `devin list` to resume.
+        val devin = ChatEntry(AgentCli.DEVIN, "Add a button", SessionIdentity("luxurious-blizzard", null))
+        assertEquals(
+            devin.identity,
+            ChatTabsRecord.resumeTarget(devin, sessionsEnabled = true, devinListed = { true }),
+        )
+        assertNull(
+            ChatTabsRecord.resumeTarget(devin, sessionsEnabled = true, devinListed = { false }),
+        )
+        assertNull(ChatTabsRecord.resumeTarget(devin, sessionsEnabled = false, devinListed = { true }))
+    }
+
+    @Test
     fun `a malformed session ID is dropped on load, keeping the chat to start a new conversation`(@TempDir dir: File) {
         val transcript = File(dir, "t.jsonl").apply { writeText("{}") }.path
         for (cli in AgentCli.entries) {
@@ -169,7 +184,12 @@ class ChatTabsRecordTest {
                 val entries = recorded(cli, bad, transcript).entries()
 
                 assertEquals(listOf(ChatEntry(cli, "Recorded")), entries, "$cli '$bad'")
-                assertNull(ChatTabsRecord.resumeTarget(entries.single(), sessionsEnabled = true), "$cli '$bad'")
+                assertNull(
+                    ChatTabsRecord.resumeTarget(
+                        entries.single(), sessionsEnabled = true, devinListed = { true },
+                    ),
+                    "$cli '$bad'",
+                )
             }
         }
     }
@@ -182,7 +202,13 @@ class ChatTabsRecordTest {
             for (good in valid) {
                 val entry = recorded(cli, good, transcript).entries().single()
 
-                assertEquals(SessionIdentity(good, transcript), ChatTabsRecord.resumeTarget(entry, sessionsEnabled = true), "$cli '$good'")
+                assertEquals(
+                    SessionIdentity(good, transcript),
+                    ChatTabsRecord.resumeTarget(
+                        entry, sessionsEnabled = true, devinListed = { true },
+                    ),
+                    "$cli '$good'",
+                )
             }
         }
     }

@@ -10,6 +10,7 @@ class BannerParserTest {
     fun `forCli returns the matching parser implementation`() {
         assertSame(ClaudeBannerParser, BannerParser.forCli(AgentCli.CLAUDE))
         assertSame(CodexBannerParser, BannerParser.forCli(AgentCli.CODEX))
+        assertSame(DevinBannerParser, BannerParser.forCli(AgentCli.DEVIN))
     }
 
     @Test
@@ -92,5 +93,14 @@ class BannerParserTest {
     @Test
     fun `Codex parser returns null for non-matching output`() {
         assertNull(CodexBannerParser.parse("Welcome to a different tool"))
+    }
+
+    @Test
+    fun `Devin parser reports empty metadata immediately, never null`() {
+        // Null would keep the startup buffer open forever waiting for a model line
+        // Devin never prints; the empty pair closes it with nothing to show.
+        assertEquals("" to "", BannerParser.forCli(AgentCli.DEVIN).parse("Welcome to Devin"))
+        assertEquals("" to "", BannerParser.forCli(AgentCli.DEVIN).parse(""))
+        assertEquals("" to "", DevinBannerParser.parse("any output at all"))
     }
 }
