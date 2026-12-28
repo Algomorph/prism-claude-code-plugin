@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Devin support**: Prism now supports the Devin CLI as a third agent, alongside Claude Code and Codex.
+  - **Behavior**: Devin sessions run in tabs on a real PTY and use the same per-interaction Changes diffs and interaction history as the other agents.
+  - **Toolbar**: **Resume**, **Compact**, **Clear**, **Model**, and **Cost** work in Devin sessions, mapped to `/resume`, `/compact`, `/new`, `/model` (interactive picker), and `/usage`; Devin has no **Effort** item.
+  - **Session tracking**: a Devin session is identified by a slug (for example, `luxurious-blizzard`) and tracked through the CLI's session locks; tabs restore across IDE restarts and resume with `devin --resume <id>` while the session is still listed.
+  - **History**: the History panel lists Devin sessions (title and last activity) from `devin list` — metadata only: opening a row shows no message transcript, because the CLI exposes none Prism can render.
+
 ## [1.6.0] — 2026-11-29
 
 ### Added

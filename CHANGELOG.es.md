@@ -7,6 +7,14 @@ y este proyecto sigue el [Versionado Semántico](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Compatibilidad con Devin**: Prism ahora admite la CLI de Devin como un tercer agente, junto a Claude Code y Codex.
+  - **Comportamiento**: las sesiones de Devin se ejecutan en pestañas con un PTY real y usan los mismos diffs por interacción del panel Changes y el mismo historial de interacciones que los demás agentes.
+  - **Barra de herramientas**: **Resume**, **Compact**, **Clear**, **Model** y **Cost** funcionan en las sesiones de Devin, vinculados a `/resume`, `/compact`, `/new`, `/model` (selector interactivo) y `/usage`; Devin no tiene el elemento **Effort**.
+  - **Seguimiento de sesiones**: una sesión de Devin se identifica por un slug (por ejemplo, `luxurious-blizzard`) y se rastrea mediante los bloqueos de sesión de la CLI; las pestañas se restauran al reiniciar el IDE y se reanudan con `devin --resume <id>` mientras la sesión siga listada.
+  - **Historial**: el panel History lista las sesiones de Devin (título y última actividad) desde `devin list` — solo metadatos: abrir una fila no muestra ninguna transcripción de mensajes, porque la CLI no expone ninguna que Prism pueda renderizar.
+
 ## [1.6.0] — 2026-11-29
 
 ### Añadido

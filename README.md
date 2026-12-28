@@ -6,13 +6,13 @@
 
 > [Leia em Português](README.pt-BR.md)
 
-A full-featured JetBrains plugin that integrates both the **Claude Code CLI** and the **OpenAI Codex CLI** directly into your IDE — with a graphical interface, per-interaction diff view, conversation history, and multiple sessions in tabs or split panes.
+A full-featured JetBrains plugin that integrates the **Claude Code CLI**, the **OpenAI Codex CLI**, and the **Devin CLI** directly into your IDE — with a graphical interface, per-interaction diff view, conversation history, and multiple sessions in tabs or split panes.
 
 Prism is a **local visual wrapper** — it spawns each agent CLI via a real PTY and makes **no external API calls**. You must have the CLI(s) installed and authenticated independently.
 
 <img src="docs/images/prism.gif" width="80%" />
 
-> **Disclaimer:** This is an unofficial community plugin, not affiliated with or endorsed by Anthropic, PBC or OpenAI. "Claude" and "Claude Code" are trademarks of Anthropic, PBC. "Codex" is a trademark of OpenAI.
+> **Disclaimer:** This is an unofficial community plugin, not affiliated with or endorsed by Anthropic, PBC, OpenAI, or Cognition. "Claude" and "Claude Code" are trademarks of Anthropic, PBC. "Codex" is a trademark of OpenAI. "Devin" is a trademark of Cognition.
 
 ---
 
@@ -27,8 +27,9 @@ Prism is a **local visual wrapper** — it spawns each agent CLI via a real PTY 
 | 🖥️ **JetBrains IDE** | 2024.3+ | IntelliJ IDEA, GoLand, WebStorm, PyCharm, CLion |
 | 🤖 **Claude Code CLI** | 1.0+ | `npm install -g @anthropic-ai/claude-code` (optional if you only use Codex) |
 | 🧠 **Codex CLI** | 0.10+ | `npm install -g @openai/codex` (optional if you only use Claude) |
+| 🧞 **Devin CLI** | — | `curl -fsSL https://cli.devin.ai/install.sh \| bash`, then `devin auth login` (optional if you only use Claude or Codex) |
 
-At least one of the two CLIs is required. The "New Session" button shows a picker when both are installed.
+At least one of the three CLIs is required. The "New Session" button shows a picker when more than one is installed.
 
 ### Option 1: JetBrains Marketplace (Recommended) ⭐
 
@@ -74,9 +75,9 @@ export JAVA_HOME="/path/to/jdk-21"
 
 ### 🖥️ Interactive Terminal
 
-Full agent terminal running inside the IDE with ANSI color support and real PTY (pty4j + JediTerm). Pick Claude Code or Codex when starting a new session.
+Full agent terminal running inside the IDE with ANSI color support and real PTY (pty4j + JediTerm). Pick Claude Code, Codex, or Devin when starting a new session.
 
-Compact toolbar with quick actions: **Resume**, **Compact**, **Clear**, **Model**, **Effort**, **Cost**, **Templates**, and **Settings**. Every button works in both Claude Code and Codex sessions, mapped to each agent's own commands (for example, **Cost** runs `/cost` for Claude and opens Codex's `/usage` token-activity views).
+Compact toolbar with quick actions: **Resume**, **Compact**, **Clear**, **Model**, **Effort**, **Cost**, **Templates**, and **Settings**. Every button works in Claude Code, Codex, and Devin sessions, mapped to each agent's own commands (for example, **Cost** runs `/cost` for Claude and opens Codex's `/usage` token-activity views). In Devin, **Resume**, **Compact**, **Clear**, **Model**, and **Cost** map to `/resume`, `/compact`, `/new`, `/model` (interactive picker), and `/usage`; Devin has no **Effort** item.
 
 <img src="docs/images/commands.gif" width="80%" />
 
@@ -84,7 +85,7 @@ Compact toolbar with quick actions: **Resume**, **Compact**, **Clear**, **Model*
 
 ### 📝 Agent Changes Panel
 
-Automatic diff view of all files modified per interaction — native IDE side-by-side diff with history navigation between interactions. Works for both Claude and Codex sessions.
+Automatic diff view of all files modified per interaction — native IDE side-by-side diff with history navigation between interactions. Works for Claude, Codex, and Devin sessions.
 
 <img src="docs/images/changes.gif" width="80%" />
 
@@ -111,22 +112,22 @@ Right-click in editor to access: **Explain** / **Review** / **Fix** / **Generate
 
 ### 🏷️ Named Chat Tabs
 
-Chat tabs show the conversation name and an icon identifying Claude Code or Codex. Names update when you rename or switch conversations, making it easier to find the right chat among multiple sessions.
+Chat tabs show the conversation name and an icon identifying Claude Code, Codex, or Devin. Names update when you rename or switch conversations, making it easier to find the right chat among multiple sessions.
 
 ---
 
 ### Restore Chats After Restart
 
-Reopen a project and continue where you left off: Prism restores chat tabs in the same order, with their agents and conversations. Enabled by default and configurable in Prism settings.
+Reopen a project and continue where you left off: Prism restores chat tabs in the same order, with their agents and conversations. Devin tabs resume with `devin --resume <id>` while the session is still listed. Enabled by default and configurable in Prism settings.
 
 ---
 
 ### 🪟 Split Sessions
 
-Keep Claude Code and Codex sessions visible at the same time, side by side or stacked. Open **Split Sessions** in the Prism title bar to:
+Keep Claude Code, Codex, and Devin sessions visible at the same time, side by side or stacked. Open **Split Sessions** in the Prism title bar to:
 
 - Move the selected session into a **right** or **bottom** split when multiple tabs are open in its pane.
-- Create a **new independent session** directly in a right or bottom split, choosing Claude Code or Codex.
+- Create a **new independent session** directly in a right or bottom split, choosing Claude Code, Codex, or Devin.
 - Use **Unsplit Sessions** to bring the panes back together.
 
 Each session keeps its own terminal and toolbar. Editor actions target the last focused Prism session. The split menu appears when the IDE supports Tool Window tab splitting.
@@ -149,6 +150,7 @@ Browse past conversations with full-text search. Resume any previous session. Th
 
 - **Claude** sessions are read from `~/.claude/projects/<escaped-project-path>/*.jsonl`
 - **Codex** sessions are read from `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` and filtered to the IDE project by `cwd`
+- **Devin** sessions are listed from `devin list` with their title and last activity — metadata only: opening a row shows no message transcript, because the CLI exposes none Prism can render
 
 <img src="docs/images/history.gif" width="80%" />
 
@@ -169,7 +171,7 @@ On older IDEs, font settings are under **Settings → Editor → Color Scheme �
 
 ### ⚙️ Settings
 
-Configure shell, **default agent**, **Claude path**, **Codex path**, language, exclusions, auto-start, and toggles.
+Configure shell, **default agent**, **Claude path**, **Codex path**, **Devin path**, language, exclusions, auto-start, and toggles.
 Snapshot exclusions accept comma-separated names or wildcard patterns, for example `node_modules`, `cmake-build-*`, or `**/generated`.
 **Persist LLM chat tabs on IDE restart** (on by default) reopens a project's chats in the same order, each on its agent. **Persist LLM sessions on IDE restart** (on by default, and available only while the first option is on) also resumes each chat's conversation, so you don't have to run `/resume` after a restart.
 
