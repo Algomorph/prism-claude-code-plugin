@@ -435,16 +435,16 @@ class AgentProcessManager(private val project: Project) : Disposable {
             beginInteraction(session)
         }
 
-        // Codex treats a "type text then newline" burst arriving in one write as a
-        // paste: it drops the text into the composer but never submits, so the user
-        // would have to press Enter themselves. For any submitting input (content
-        // followed by a line terminator — a slash command or a prompt) stage the
-        // body and the Enter key (CR) as separate keystrokes so Codex registers the
-        // submit. Claude submits the single burst fine and is left untouched. The
+        // Codex and Devin treat a "type text then newline" burst arriving in one
+        // write as a paste: they drop the text into the composer but never submit,
+        // so the user would have to press Enter themselves. For any submitting input
+        // (content followed by a line terminator — a slash command or a prompt) stage
+        // the body and the Enter key (CR) as separate keystrokes so the CLI registers
+        // the submit. Claude submits the single burst fine and is left untouched. The
         // model/effort/snapshot bookkeeping above has already run; sendSequence just
         // performs the actual staged write.
-        if (session.cli == AgentCli.CODEX) {
-            val chunks = codexSubmitChunks(text)
+        if (session.cli == AgentCli.CODEX || session.cli == AgentCli.DEVIN) {
+            val chunks = stagedSubmitChunks(text)
             if (chunks != null) {
                 sendSequence(chunks, sessionId)
                 return
@@ -591,7 +591,8 @@ class AgentProcessManager(private val project: Project) : Disposable {
 }
 
 /**
- * Classifies a [sendText] payload for Codex delivery.
+ * Classifies a [sendText] payload for staged delivery to a CLI that treats a
+ * text+newline burst as a paste.
  *
  * Returns the keystroke chunks (`[body, "\r"]`) needed to *submit* [text] when
  * it is a submitting input — real content followed by a trailing line
@@ -601,11 +602,11 @@ class AgentProcessManager(private val project: Project) : Disposable {
  * "@folder" mention), bare control keys (ESC, Ctrl-V), and bracketed-paste
  * sequences all fall through untouched.
  *
- * Codex needs the Enter keystroke delivered separately from the typed text —
- * a text+newline burst in a single write is interpreted as a paste and never
- * submitted. See [AgentProcessManager.sendText].
+ * Codex and Devin need the Enter keystroke delivered separately from the typed
+ * text — a text+newline burst in a single write is interpreted as a paste and
+ * never submitted. See [AgentProcessManager.sendText].
  */
-internal fun codexSubmitChunks(text: String): List<String>? {
+internal fun stagedSubmitChunks(text: String): List<String>? {
     val trimmed = text.trim().removeSuffix("\r").removeSuffix("\n").trim()
     if (trimmed.isEmpty()) return null
     if (!text.endsWith("\n") && !text.endsWith("\r")) return null
