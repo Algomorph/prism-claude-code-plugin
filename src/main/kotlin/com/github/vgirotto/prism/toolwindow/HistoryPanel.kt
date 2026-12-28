@@ -61,6 +61,9 @@ class HistoryPanel(private val project: Project) : JPanel(BorderLayout()) {
     /** Empty means "list everything", non-empty means the current search. */
     private var currentQuery = ""
 
+    /** The newest [reload] request; older in-flight results are discarded on publish. */
+    @Volatile private var reloadGeneration = 0
+
     private val loadMoreButton = JButton(PrismBundle.message("history.load.more")).apply {
         isVisible = false
         addActionListener {
@@ -207,11 +210,15 @@ class HistoryPanel(private val project: Project) : JPanel(BorderLayout()) {
         val cli = activeCli()
         val query = currentQuery
         val limit = pageLimit
+        // A stale request (an older keystroke or agent) may finish after a newer
+        // one — its results must not overwrite the current view.
+        val generation = ++reloadGeneration
         ApplicationManager.getApplication().executeOnPooledThread {
             val results =
                 if (query.isBlank()) historyService.listConversations(cli, limit)
                 else historyService.searchConversations(query, cli, limit)
             ApplicationManager.getApplication().invokeLater {
+                if (generation != reloadGeneration) return@invokeLater
                 listModel.clear()
                 for (conv in results) listModel.addElement(conv)
                 statusLabel.text =

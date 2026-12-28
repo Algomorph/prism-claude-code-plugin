@@ -182,11 +182,9 @@ class ChatTabsRecord : PersistentStateComponent<ChatTabsRecord.SavedChats> {
             val identity = entry.identity ?: return null
             if (!sessionsEnabled) return null
             if (entry.cli == AgentCli.DEVIN) {
-                val probe = { id: SessionIdentity ->
-                    devinListed(id.sessionId) &&
-                        (id.transcriptPath == null || exists(id.transcriptPath))
-                }
-                return identity.takeIf(probe)
+                // Devin sessions live in the CLI's own store; a transcript path in the
+                // record is incidental and never gates the resume.
+                return identity.takeIf { devinListed(it.sessionId) }
             }
             val transcript = identity.transcriptPath ?: return null
             return identity.takeIf { exists(transcript) }

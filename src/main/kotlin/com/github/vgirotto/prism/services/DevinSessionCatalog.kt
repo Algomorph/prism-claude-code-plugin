@@ -61,14 +61,20 @@ class DevinSessionCatalog(
 
         internal fun parse(json: String): List<DevinSessionRow>? = try {
             JsonParser.parseString(json).asJsonArray.mapNotNull { element ->
-                val row = element.asJsonObject
-                val id = row.get("id")?.asString ?: return@mapNotNull null
-                DevinSessionRow(
-                    id = id,
-                    title = row.get("title")?.asString.orEmpty(),
-                    workingDirectory = row.get("working_directory")?.asString.orEmpty(),
-                    lastActivityAt = row.get("last_activity_at")?.asLong ?: 0L,
-                )
+                // A bad row — or merely an explicit JSON null field — drops only itself.
+                runCatching {
+                    val row = element.asJsonObject
+                    val id = row.get("id")?.takeUnless { it.isJsonNull }?.asString
+                        ?: return@mapNotNull null
+                    DevinSessionRow(
+                        id = id,
+                        title = row.get("title")?.takeUnless { it.isJsonNull }?.asString.orEmpty(),
+                        workingDirectory = row.get("working_directory")
+                            ?.takeUnless { it.isJsonNull }?.asString.orEmpty(),
+                        lastActivityAt = row.get("last_activity_at")
+                            ?.takeUnless { it.isJsonNull }?.asLong ?: 0L,
+                    )
+                }.getOrNull()
             }
         } catch (e: Exception) {
             log.debug("Failed to parse devin list output", e)
@@ -77,30 +83,31 @@ class DevinSessionCatalog(
 
         /**
          * `devin list --format json` in [basePath]'s directory; stdout on exit 0, else null.
-         * Stderr stays separate so diagnostics cannot corrupt the JSON payload.
+         * Only the resolved executable is used — the configured command's arguments are
+         * interactive-launch options (a `--` prompt among them would turn this read-only
+         * probe into a normal invocation). Stderr stays separate so diagnostics cannot
+         * corrupt the JSON payload.
          */
         private fun runList(basePath: String?): String? {
             val settings = AgentSettingsState.getInstance()
-            val command = DevinValidationService.getInstance().getDevinCommand(settings.devinPath)
-                ?: return null
+            val executable = DevinValidationService.getInstance()
+                .getDevinCommand(settings.devinPath)?.executable ?: return null
+            var process: Process? = null
+            val stdout = java.util.concurrent.atomic.AtomicReference<ByteArray>()
+            var drain: Thread? = null
             return try {
-                val process = ProcessBuilder(
-                    listOf(command.executable) + command.arguments + listOf("list", "--format", "json")
-                ).apply {
+                process = ProcessBuilder(executable, "list", "--format", "json").apply {
                     basePath?.let { directory(File(it)) }
                     redirectErrorStream(false)
                 }.start()
-                val stdout = java.util.concurrent.atomic.AtomicReference<ByteArray>()
-                val drain = Thread {
+                drain = Thread {
                     try {
                         stdout.set(process.inputStream.readBytes())
                     } catch (_: Exception) { /* stream closed on kill */ }
                 }.apply { isDaemon = true; start() }
                 Thread { try { process.errorStream.readBytes() } catch (_: Exception) {} }
                     .apply { isDaemon = true; start() }
-                val completed = process.waitFor(LIST_TIMEOUT_SEC, TimeUnit.SECONDS)
-                if (!completed) {
-                    process.destroyForcibly()
+                if (!process.waitFor(LIST_TIMEOUT_SEC, TimeUnit.SECONDS)) {
                     return null
                 }
                 drain.join(1_000)
@@ -108,6 +115,14 @@ class DevinSessionCatalog(
             } catch (e: Exception) {
                 log.debug("devin list failed", e)
                 null
+            } finally {
+                if (process?.isAlive == true) {
+                    process.destroyForcibly() // also a configured wrapper's surviving children
+                    try {
+                        process.toHandle().descendants().forEach { it.destroyForcibly() }
+                    } catch (_: Exception) {}
+                }
+                drain?.join(1_000)
             }
         }
     }

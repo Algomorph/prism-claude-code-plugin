@@ -17,10 +17,14 @@ import java.io.File
 @Service(Service.Level.PROJECT)
 class ConversationHistoryService(private val project: Project) {
 
+    // One catalog per project so its TTL cache actually coalesces repeated
+    // listings — a reader built per request would spawn `devin list` every call.
+    private val devinCatalog: DevinSessionCatalog by lazy { DevinSessionCatalog(project.basePath) }
+
     fun reader(cli: AgentCli): HistoryReader = when (cli) {
         AgentCli.CLAUDE -> ClaudeHistoryReader(project.basePath)
         AgentCli.CODEX -> CodexHistoryReader(project.basePath)
-        AgentCli.DEVIN -> DevinHistoryReader(project.basePath)
+        AgentCli.DEVIN -> DevinHistoryReader(project.basePath, devinCatalog)
     }
 
     fun listConversations(

@@ -1,5 +1,7 @@
 package com.github.vgirotto.prism.services.session
 
+import com.github.vgirotto.prism.model.AgentCli
+import com.github.vgirotto.prism.model.AgentCli.Companion.isValidSessionId
 import com.github.vgirotto.prism.services.ResolvedCliCommand
 import com.intellij.openapi.diagnostic.Logger
 import java.io.File
@@ -73,14 +75,19 @@ class DevinLockIdentitySource(
         if (descendants.isEmpty()) return null
 
         val locks = try {
-            locksDir.toFile().listFiles { f -> f.name.endsWith(LOCK_SUFFIX) }?.toList().orEmpty()
+            locksDir.toFile().listFiles { f -> f.isLockCandidate() }?.toList().orEmpty()
         } catch (e: Exception) {
             log.debug("Could not list Devin session locks in $locksDir", e)
             return null
         }
 
         val matches = locks.mapNotNull { lock ->
-            val pid = try { lock.readText().trim().toLongOrNull() } catch (_: Exception) { null }
+            val pid = try {
+                // PID-sized bound: the scan must not block on an unbounded read.
+                lock.inputStream().use { String(it.readNBytes(MAX_LOCK_BYTES)) }.trim().toLongOrNull()
+            } catch (_: Exception) {
+                null
+            }
             if (pid != null && pid in descendants) lock.name.removeSuffix(LOCK_SUFFIX) else null
         }
         return matches.singleOrNull()?.let { SessionIdentity(it, null) }
@@ -89,12 +96,30 @@ class DevinLockIdentitySource(
     private companion object {
         private val log = Logger.getInstance(DevinLockIdentitySource::class.java)
         private const val LOCK_SUFFIX = ".lock"
+
+        /** A lock file holds a decimal PID; anything past this is not one. */
+        private const val MAX_LOCK_BYTES = 32
+
+        /**
+         * Regular, unlinked files with a valid Devin slug name only — a malformed or
+         * special file must neither block the scan nor count toward ambiguity.
+         */
+        private fun File.isLockCandidate(): Boolean =
+            name.endsWith(LOCK_SUFFIX) &&
+                AgentCli.DEVIN.isValidSessionId(name.removeSuffix(LOCK_SUFFIX)) &&
+                java.nio.file.Files.isRegularFile(
+                    toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS,
+                )
     }
 }
 
 /** Live descendant PIDs of [process] (its whole tree below the PTY shell); empty when none. */
 private fun descendantsOf(process: Process?): Set<Long> {
     val pids = HashSet<Long>()
-    process?.toHandle()?.descendants()?.forEach { pids.add(it.pid()) }
+    try {
+        // pty4j's Process does not implement toHandle(); resolve through the PID.
+        val pid = process?.pid() ?: return emptySet()
+        ProcessHandle.of(pid).ifPresent { it.descendants().forEach { d -> pids.add(d.pid()) } }
+    } catch (_: Exception) {}
     return pids
 }

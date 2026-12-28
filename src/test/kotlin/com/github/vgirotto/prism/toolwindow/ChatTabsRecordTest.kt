@@ -151,10 +151,10 @@ class ChatTabsRecordTest {
 
         assertEquals(claude.identity, ChatTabsRecord.resumeTarget(claude, sessionsEnabled = true, exists))
         assertNull(ChatTabsRecord.resumeTarget(claude, sessionsEnabled = false, exists))
-        assertNull(ChatTabsRecord.resumeTarget(claude, sessionsEnabled = true) { false })
-        assertNull(ChatTabsRecord.resumeTarget(codex, sessionsEnabled = true) { true })
+        assertNull(ChatTabsRecord.resumeTarget(claude, sessionsEnabled = true, exists = { false }))
+        assertNull(ChatTabsRecord.resumeTarget(codex, sessionsEnabled = true, exists = { true }))
         val noTranscript = claude.copy(identity = SessionIdentity(CLAUDE_ID, null))
-        assertNull(ChatTabsRecord.resumeTarget(noTranscript, sessionsEnabled = true) { true })
+        assertNull(ChatTabsRecord.resumeTarget(noTranscript, sessionsEnabled = true, exists = { true }))
     }
 
     @Test
